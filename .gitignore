@@ -1,0 +1,7 @@
+# 忽略演播层素材与最终高清成片，仅保留极简 Demo 用于仓库测试
+03_HTML_Stage/assets/avatar_clips/*.mp4
+!03_HTML_Stage/assets/avatar_clips/demo_clip.mp4
+04_Final_Videos/*.mp4
+!04_Final_Videos/demo_highlight.mp4
+.DS_Store
+Thumbs.db
