@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>工科原理交互仿真：二阶系统阻尼正弦衰减波</title>
+  <style>
+    :root {
+      --bg-color: #0f172a;
+      --panel-bg: #1e293b;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-hover: #0284c7;
+      --danger: #ef4444;
+      --envelope: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif;
+      background-color: var(--bg-color);
+      color: var(--text-main);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* 顶部状态栏 */
+    header {
+      height: 54px;
+      background-color: var(--panel-bg);
+      border-bottom: 1px solid var(--border-color);
+      padding: 0 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    header h1 {
+      font-size: 16px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+
+    .formula-box {
+      font-family: "Cambria Math", "Times New Roman", monospace;
+      font-size: 14px;
+      color: var(--text-muted);
+      background: rgba(15, 23, 42, 0.6);
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+    }
+
+    /* 主体双栏布局 */
+    main {
+      flex: 1;
+      display: flex;
+      min-height: 0;
+      position: relative;
+    }
+
+    /* 左侧控制面板 */
+    aside.controls {
+      width: 320px;
+      background-color: var(--panel-bg);
+      border-right: 1px solid var(--border-color);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      overflow-y: auto;
+      flex-shrink: 0;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .control-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+    }
+
+    .control-label {
+      color: var(--text-main);
+      font-weight: 500;
+    }
+
+    .control-value {
+      font-family: monospace;
+      color: var(--accent);
+      background: rgba(56, 189, 248, 0.1);
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 13px;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 6px;
+      background: #0f172a;
+      border-radius: 3px;
+      outline: none;
+      border: 1px solid var(--border-color);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.15);
+      background: #7dd3fc;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      color: var(--text-muted);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    button {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 6px;
+      border: 1px solid var(--border-color);
+      background: #0f172a;
+      color: var(--text-main);
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    button:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    button.primary:hover {
+      background: #7dd3fc;
+    }
+
+    /* 实时物理指标卡片 */
+    .metrics-card {
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+
+    .metrics-title {
+      color: var(--text-muted);
+      font-weight: 600;
+      border-bottom: 1px solid var(--border-color);
+      padding-bottom: 6px;
+    }
+
+    .metric-item {
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .metric-item span:last-child {
+      font-family: monospace;
+      color: #e2e8f0;
+    }
+
+    /* 右侧 Canvas 画布区 */
+    .canvas-container {
+      flex: 1;
+      position: relative;
+      background-color: #090d16;
+      overflow: hidden;
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    .legend {
+      position: absolute;
+      top: 16px;
+      left: 20px;
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid var(--border-color);
+      padding: 8px 14px;
+      border-radius: 6px;
+      font-size: 12px;
+      display: flex;
+      gap: 16px;
+      pointer-events: none;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 10px;
+      height: 3px;
+      border-radius: 2px;
+    }
+
+    /* 右下角悬浮本地视频窗口 */
+    .video-pip {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      width: 340px;
+      background: var(--panel-bg);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.55);
+      z-index: 999;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .video-header {
+      padding: 6px 12px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border-color);
+      font-size: 12px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .video-wrapper {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
+
+    /* 视频异常降级提示框 */
+    .video-fallback {
+      display: none;
+      padding: 16px;
+      text-align: center;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: var(--text-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    .video-fallback strong {
+      color: var(--danger);
+      font-size: 13px;
+    }
+
+    .video-fallback button {
+      flex: none;
+      padding: 4px 12px;
+      margin-top: 4px;
+      font-size: 12px;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>
+      工科原理交互仿真：阻尼正弦衰减波
+      <span class="badge">纯离线单文件版</span>
+    </h1>
+    <div class="formula-box">
+      y(t) = A · e<sup>-ζ·ω₀·t</sup> · sin(ω<sub>d</sub>·t + φ)
+    </div>
+  </header>
+
+  <main>
+    <!-- 左侧参数控制面板 -->
+    <aside class="controls">
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">初始振幅 (A)</span>
+          <span class="control-value" id="val-amp">1.00 V</span>
+        </div>
+        <input type="range" id="slider-amp" min="0.1" max="2.0" step="0.05" value="1.0" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">固有频率 (f₀)</span>
+          <span class="control-value" id="val-freq">3.0 Hz</span>
+        </div>
+        <input type="range" id="slider-freq" min="0.5" max="10.0" step="0.1" value="3.0" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">阻尼比 (ζ)</span>
+          <span class="control-value" id="val-zeta">0.12</span>
+        </div>
+        <input type="range" id="slider-zeta" min="0.00" max="0.95" step="0.01" value="0.12" />
+      </div>
+
+      <div class="control-group">
+        <div class="control-header">
+          <span class="control-label">初相位 (φ)</span>
+          <span class="control-value" id="val-phase">0°</span>
+        </div>
+        <input type="range" id="slider-phase" min="-180" max="180" step="5" value="0" />
+      </div>
+
+      <label class="checkbox-row">
+        <input type="checkbox" id="chk-envelope" checked />
+        <span>显示指数衰减包络线 (±A·e<sup>-ζω₀t</sup>)</span>
+      </label>
+
+      <div class="btn-group">
+        <button id="btn-animate" class="primary">暂停行波动画</button>
+        <button id="btn-reset">恢复默认</button>
+      </div>
+
+      <!-- 衍生工程参数计算面板 -->
+      <div class="metrics-card">
+        <div class="metrics-title">系统特征衍生指标</div>
+        <div class="metric-item">
+          <span>阻尼状态：</span>
+          <span id="metric-state">欠阻尼振荡</span>
+        </div>
+        <div class="metric-item">
+          <span>有阻尼固有频率 (f<sub>d</sub>)：</span>
+          <span id="metric-fd">2.98 Hz</span>
+        </div>
+        <div class="metric-item">
+          <span>时间常数 (τ = 1/ζω₀)：</span>
+          <span id="metric-tau">0.44 s</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- 右侧波形展示画布 -->
+    <section class="canvas-container" id="canvas-wrap">
+      <div class="legend">
+        <div class="legend-item">
+          <span class="dot" style="background: #38bdf8;"></span>
+          <span>瞬时响应曲线 y(t)</span>
+        </div>
+        <div class="legend-item" id="legend-envelope">
+          <span class="dot" style="background: #f59e0b;"></span>
+          <span>衰减包络线</span>
+        </div>
+      </div>
+      <canvas id="waveCanvas"></canvas>
+    </section>
+  </main>
+
+  <!-- 右下角悬浮本地视频窗口 -->
+  <div class="video-pip">
+    <div class="video-header">
+      <span>本地参考视频 (./test.mp4)</span>
+      <span id="video-status" style="color: #38bdf8;">就绪</span>
+    </div>
+    <div class="video-wrapper">
+      <video id="localVideo" src="./test.mp4" controls preload="metadata" playsinline></video>
+      <!-- 异常处理降级 UI -->
+      <div class="video-fallback" id="videoFallback">
+        <strong>视频加载失败</strong>
+        <span id="videoErrorMsg">未检测到同级目录下的 ./test.mp4 文件，或视频编码不受当前浏览器支持（需 H.264/MP4）。</span>
+        <button id="btn-retry-video">重新加载视频</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // ==========================================
+      // 1. 状态管理与安全本地存储 (Data Layer)
+      // ==========================================
+      const STORAGE_KEY = 'eng_damped_sine_state_v1';
+      const DEFAULT_STATE = {
+        amp: 1.0,
+        freq: 3.0,
+        zeta: 0.12,
+        phaseDeg: 0,
+        showEnvelope: true,
+        isAnimating: true
+      };
+
+      let state = { ...DEFAULT_STATE };
+      let timeOffset = 0;
+      let lastFrameTime = performance.now();
+
+      // 安全读取 localStorage（兼容 file:// 协议下部分浏览器的安全限制）
+      function loadState() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            state = {
+              amp: clamp(Number(parsed.amp) || DEFAULT_STATE.amp, 0.1, 2.0),
+              freq: clamp(Number(parsed.freq) || DEFAULT_STATE.freq, 0.5, 10.0),
+              zeta: clamp(Number(parsed.zeta), 0.0, 0.95),
+              phaseDeg: clamp(Number(parsed.phaseDeg) || 0, -180, 180),
+              showEnvelope: typeof parsed.showEnvelope === 'boolean' ? parsed.showEnvelope : true,
+              isAnimating: typeof parsed.isAnimating === 'boolean' ? parsed.isAnimating : true
+            };
+            if (!Number.isFinite(state.zeta)) state.zeta = DEFAULT_STATE.zeta;
+          }
+        } catch (err) {
+          console.warn('[Storage] 离线本地存储受限，已自动降级为纯内存模式:', err.message);
+        }
+      }
+
+      function saveState() {
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (err) {
+          // 静默降级，不阻断主流程
+        }
+      }
+
+      function clamp(val, min, max) {
+        if (!Number.isFinite(val)) return min;
+        return Math.min(Math.max(val, min), max);
+      }
+
+      // ==========================================
+      // 2. DOM 绑定与交互控制
+      // ==========================================
+      const els = {
+        amp: document.getElementById('slider-amp'),
+        freq: document.getElementById('slider-freq'),
+        zeta: document.getElementById('slider-zeta'),
+        phase: document.getElementById('slider-phase'),
+        chkEnvelope: document.getElementById('chk-envelope'),
+        valAmp: document.getElementById('val-amp'),
+        valFreq: document.getElementById('val-freq'),
+        valZeta: document.getElementById('val-zeta'),
+        valPhase: document.getElementById('val-phase'),
+        metricState: document.getElementById('metric-state'),
+        metricFd: document.getElementById('metric-fd'),
+        metricTau: document.getElementById('metric-tau'),
+        legendEnvelope: document.getElementById('legend-envelope'),
+        btnAnimate: document.getElementById('btn-animate'),
+        btnReset: document.getElementById('btn-reset'),
+        canvas: document.getElementById('waveCanvas'),
+        canvasWrap: document.getElementById('canvas-wrap')
+      };
+
+      function syncUI() {
+        els.amp.value = state.amp;
+        els.freq.value = state.freq;
+        els.zeta.value = state.zeta;
+        els.phase.value = state.phaseDeg;
+        els.chkEnvelope.checked = state.showEnvelope;
+
+        els.valAmp.textContent = `${state.amp.toFixed(2)} V`;
+        els.valFreq.textContent = `${state.freq.toFixed(1)} Hz`;
+        els.valZeta.textContent = state.zeta.toFixed(2);
+        els.valPhase.textContent = `${state.phaseDeg}°`;
+
+        els.legendEnvelope.style.display = state.showEnvelope ? 'flex' : 'none';
+        els.btnAnimate.textContent = state.isAnimating ? '暂停行波动画' : '启动行波动画';
+
+        // 更新衍生工科指标（含防除零处理）
+        const omega0 = 2 * Math.PI * state.freq;
+        const dampingFactor = Math.sqrt(Math.max(0, 1 - state.zeta * state.zeta));
+        const fd = state.freq * dampingFactor;
+
+        els.metricFd.textContent = `${fd.toFixed(2)} Hz`;
+        if (state.zeta === 0) {
+          els.metricState.textContent = '无阻尼等幅振荡';
+          els.metricTau.textContent = '∞ (无衰减)';
+        } else {
+          els.metricState.textContent = '欠阻尼衰减振荡';
+          const tau = 1 / (state.zeta * omega0);
+          els.metricTau.textContent = Number.isFinite(tau) ? `${tau.toFixed(3)} s` : '--';
+        }
+      }
+
+      // 滑块实时监听（input 实时重绘，change 持久化存储）
+      els.amp.addEventListener('input', (e) => { state.amp = parseFloat(e.target.value); syncUI(); });
+      els.freq.addEventListener('input', (e) => { state.freq = parseFloat(e.target.value); syncUI(); });
+      els.zeta.addEventListener('input', (e) => { state.zeta = parseFloat(e.target.value); syncUI(); });
+      els.phase.addEventListener('input', (e) => { state.phaseDeg = parseFloat(e.target.value); syncUI(); });
+
+      [els.amp, els.freq, els.zeta, els.phase].forEach(slider => {
+        slider.addEventListener('change', saveState);
+      });
+
+      els.chkEnvelope.addEventListener('change', (e) => {
+        state.showEnvelope = e.target.checked;
+        syncUI();
+        saveState();
+      });
+
+      els.btnAnimate.addEventListener('click', () => {
+        state.isAnimating = !state.isAnimating;
+        lastFrameTime = performance.now();
+        syncUI();
+        saveState();
+      });
+
+      els.btnReset.addEventListener('click', () => {
+        state = { ...DEFAULT_STATE };
+        timeOffset = 0;
+        syncUI();
+        saveState();
+      });
+
+      // ==========================================
+      // 3. 高分屏适配与 Canvas 波形渲染引擎
+      // ==========================================
+      const ctx = els.canvas.getContext('2d');
+      let width = 0;
+      let height = 0;
+
+      function resizeCanvas() {
+        const rect = els.canvasWrap.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 3);
+        width = rect.width;
+        height = rect.height;
+        els.canvas.width = Math.floor(width * dpr);
+        els.canvas.height = Math.floor(height * dpr);
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      window.addEventListener('resize', resizeCanvas);
+
+      function drawGridAndAxes(padLeft, padRight, padTop, padBottom) {
+        const plotW = width - padLeft - padRight;
+        const plotH = height - padTop - padBottom;
+        const centerY = padTop + plotH / 2;
+
+        // 网格线
+        ctx.strokeStyle = 'rgba(51, 65, 85, 0.45)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+
+        // 垂直时间网格 (0 ~ 2.0s，每 0.2s 一格)
+        const timeSpan = 2.0;
+        for (let i = 0; i <= 10; i++) {
+          const x = padLeft + (plotW * i) / 10;
+          ctx.moveTo(x, padTop);
+          ctx.lineTo(x, padTop + plotH);
+
+          // 时间刻度标签
+          ctx.fillStyle = '#64748b';
+          ctx.font = '11px monospace';
+          ctx.textAlign = 'center';
+          ctx.fillText(`${((timeSpan * i) / 10).toFixed(1)}s`, x, padTop + plotH + 18);
+        }
+
+        // 水平电压网格 (-2.0V ~ +2.0V，每 0.5V 一格)
+        for (let j = -4; j <= 4; j++) {
+          const y = centerY - (j / 4) * (plotH / 2);
+          ctx.moveTo(padLeft, y);
+          ctx.lineTo(padLeft + plotW, y);
+
+          ctx.fillStyle = '#64748b';
+          ctx.font = '11px monospace';
+          ctx.textAlign = 'right';
+          ctx.fillText(`${(j * 0.5).toFixed(1)}V`, padLeft - 8, y + 4);
+        }
+        ctx.stroke();
+
+        // 主坐标轴高亮
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padLeft, centerY);
+        ctx.lineTo(padLeft + plotW, centerY);
+        ctx.moveTo(padLeft, padTop);
+        ctx.lineTo(padLeft, padTop + plotH);
+        ctx.stroke();
+      }
+
+      function renderWave(now) {
+        if (state.isAnimating) {
+          const dt = Math.min((now - lastFrameTime) / 1000, 0.1);
+          timeOffset += dt * 0.6; // 控制行波推进速度
+        }
+        lastFrameTime = now;
+
+        ctx.clearRect(0, 0, width, height);
+
+        const padLeft = 56;
+        const padRight = 32;
+        const padTop = 64;
+        const padBottom = 40;
+        const plotW = Math.max(10, width - padLeft - padRight);
+        const plotH = Math.max(10, height - padTop - padBottom);
+        const centerY = padTop + plotH / 2;
+        const maxVolt = 2.0; // Y轴满量程 ±2.0V
+        const timeSpan = 2.0; // X轴时间跨度 2.0s
+
+        drawGridAndAxes(padLeft, padRight, padTop, padBottom);
+
+        const omega0 = 2 * Math.PI * state.freq;
+        const omegaD = omega0 * Math.sqrt(Math.max(0, 1 - state.zeta * state.zeta));
+        const phaseRad = (state.phaseDeg * Math.PI) / 180;
+        const samples = Math.min(Math.floor(plotW * 1.5), 1600);
+
+        // 1. 绘制指数包络线（上下两条虚线）
+        if (state.showEnvelope) {
+          ctx.save();
+          ctx.strokeStyle = 'rgba(245, 158, 11, 0.75)';
+          ctx.lineWidth = 1.5;
+          ctx.setLineDash([5, 5]);
+
+          [1, -1].forEach(sign => {
+            ctx.beginPath();
+            for (let i = 0; i <= samples; i++) {
+              const ratio = i / samples;
+              const t = ratio * timeSpan;
+              const env = sign * state.amp * Math.exp(-state.zeta * omega0 * t);
+              const safeEnv = clamp(env, -maxVolt * 1.2, maxVolt * 1.2);
+              const x = padLeft + ratio * plotW;
+              const y = centerY - (safeEnv / maxVolt) * (plotH / 2);
+              if (i === 0) ctx.moveTo(x, y);
+              else ctx.lineTo(x, y);
+            }
+            ctx.stroke();
+          });
+          ctx.restore();
+        }
+
+        // 2. 绘制阻尼正弦主曲线
+        ctx.save();
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 2.5;
+        ctx.shadowColor = 'rgba(56, 189, 248, 0.4)';
+        ctx.shadowBlur = 8;
+        ctx.beginPath();
+
+        for (let i = 0; i <= samples; i++) {
+          const ratio = i / samples;
+          const t = ratio * timeSpan;
+          const envelope = state.amp * Math.exp(-state.zeta * omega0 * t);
+          const val = envelope * Math.sin(omegaD * (t - timeOffset) + phaseRad);
+          const safeVal = Number.isFinite(val) ? clamp(val, -maxVolt * 1.2, maxVolt * 1.2) : 0;
+
+          const x = padLeft + ratio * plotW;
+          const y = centerY - (safeVal / maxVolt) * (plotH / 2);
+
+          if (i === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+        ctx.restore();
+
+        requestAnimationFrame(renderWave);
+      }
+
+      // ==========================================
+      // 4. 本地视频异常处理与健康检测 (Media Error Handling)
+      // ==========================================
+      const videoEl = document.getElementById('localVideo');
+      const fallbackEl = document.getElementById('videoFallback');
+      const videoStatusEl = document.getElementById('video-status');
+      const videoErrorMsgEl = document.getElementById('videoErrorMsg');
+      const btnRetryVideo = document.getElementById('btn-retry-video');
+
+      videoEl.addEventListener('loadedmetadata', () => {
+        videoEl.style.display = 'block';
+        fallbackEl.style.display = 'none';
+        videoStatusEl.textContent = '已加载';
+        videoStatusEl.style.color = '#4ade80';
+      });
+
+      videoEl.addEventListener('error', () => {
+        videoEl.style.display = 'none';
+        fallbackEl.style.display = 'flex';
+        videoStatusEl.textContent = '异常';
+        videoStatusEl.style.color = '#ef4444';
+
+        const errCode = videoEl.error ? videoEl.error.code : 0;
+        const reasonMap = {
+          1: '视频加载被用户中止。',
+          2: '读取本地文件时发生网络/IO 错误。',
+          3: '视频解码失败，请确认 ./test.mp4 为标准 H.264 编码。',
+          4: '未找到同级目录下的 ./test.mp4 文件，或格式不受支持。'
+        };
+        videoErrorMsgEl.textContent = reasonMap[errCode] || reasonMap[4];
+      });
+
+      btnRetryVideo.addEventListener('click', () => {
+        videoStatusEl.textContent = '重试中...';
+        videoStatusEl.style.color = '#38bdf8';
+        fallbackEl.style.display = 'none';
+        videoEl.style.display = 'block';
+        // 添加时间戳破除本地缓存重新探测文件
+        videoEl.src = `./test.mp4?t=${Date.now()}`;
+        videoEl.load();
+      });
+
+      // 启动初始化
+      loadState();
+      syncUI();
+      resizeCanvas();
+      requestAnimationFrame(renderWave);
+    })();
+  </script>
+</body>
+</html>
