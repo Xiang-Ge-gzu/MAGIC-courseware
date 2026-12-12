@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <title>混合渲染交互演播舞台 Demo（Diffusion 底图 + SVG 精准交互）</title>
+  <style>
+    :root {
+      --bg-dark: #070b14;
+      --accent-cyan: #00f0ff;
+      --accent-amber: #ffaa00;
+      --accent-emerald: #10b981;
+      --glass-bg: rgba(13, 22, 38, 0.72);
+      --glass-border: rgba(0, 240, 255, 0.28);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    body {
+      background: #030508;
+      color: #e2e8f0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    /* 16:9 演播主舞台（所有层严格锁定同一坐标系） */
+    #stage-container {
+      position: relative;
+      width: 100vw;
+      max-width: 177.78vh;
+      aspect-ratio: 16 / 9;
+      background: var(--bg-dark);
+      overflow: hidden;
+      box-shadow: 0 0 60px rgba(0, 240, 255, 0.12);
+    }
+
+    /* 镜头推拉缩放容器（底图与 SVG 同步变换，保证坐标永不偏移） */
+    #camera-rig {
+      position: absolute;
+      inset: 0;
+      transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: center center;
+    }
+
+    /* 第 1 层：扩散模型生成的高质感底图（bg.png，16:9 原生比例） */
+    .diffusion-backdrop {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background-color: var(--bg-dark);
+      background-image: url("bg.png");
+      background-size: cover;
+      background-position: center center;
+      background-repeat: no-repeat;
+    }
+
+    /* 底部轻压暗，保证 HUD 文字在亮部区域也清晰可读 */
+    .diffusion-backdrop::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(
+        to top,
+        rgba(3, 8, 16, 0.55) 0%,
+        rgba(3, 8, 16, 0.18) 38%,
+        rgba(3, 8, 16, 0) 70%
+      );
+      pointer-events: none;
+    }
+
+    /* 第 2 层：透明精准矢量 SVG 交互层（1920x1080 绝对坐标） */
+    #vector-overlay {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+    }
+
+    /* 能量流发光路径动画 */
+    .energy-flow {
+      stroke-dasharray: 18 14;
+      animation: flowDash 1.2s linear infinite;
+      filter: drop-shadow(0 0 8px var(--accent-cyan));
+      transition: stroke 0.6s ease, opacity 0.6s ease;
+    }
+
+    .energy-flow.reverse {
+      animation-direction: reverse;
+      stroke: var(--accent-amber);
+      filter: drop-shadow(0 0 8px var(--accent-amber));
+    }
+
+    @keyframes flowDash {
+      to { stroke-dashoffset: -64; }
+    }
+
+    /* 离子粒子呼吸光晕 */
+    .ion-node {
+      transition: transform 0.9s cubic-bezier(0.34, 1.56, 0.64, 1), fill 0.6s ease;
+      filter: drop-shadow(0 0 10px currentColor);
+    }
+
+    /* 第 3 层：磨砂玻璃教学卡片与提示框 */
+    .hud-header {
+      position: absolute;
+      top: 3.5%;
+      left: 3.5%;
+      z-index: 10;
+      background: var(--glass-bg);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--glass-border);
+      border-left: 4px solid var(--accent-cyan);
+      padding: 14px 22px;
+      border-radius: 10px;
+    }
+
+    .hud-header h1 {
+      font-size: clamp(16px, 1.5vw, 26px);
+      letter-spacing: 0.5px;
+      color: #fff;
+    }
+
+    .hud-header p {
+      font-size: clamp(12px, 1vw, 16px);
+      color: #94a3b8;
+      margin-top: 4px;
+    }
+
+    .hud-card {
+      position: absolute;
+      bottom: 5%;
+      left: 3.5%;
+      width: 34%;
+      z-index: 10;
+      background: var(--glass-bg);
+      backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 18px 22px;
+      transition: all 0.4s ease;
+    }
+
+    .step-badge {
+      display: inline-block;
+      background: rgba(0, 240, 255, 0.16);
+      color: var(--accent-cyan);
+      border: 1px solid rgba(0, 240, 255, 0.4);
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .hud-card h2 {
+      font-size: clamp(15px, 1.3vw, 22px);
+      margin-bottom: 8px;
+      color: #f8fafc;
+    }
+
+    .hud-card p {
+      font-size: clamp(12px, 1vw, 15px);
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+
+    /* 数字人绿幕安全区（按 H 键一键隐藏边框） */
+    #avatar-safe-zone {
+      position: absolute;
+      right: 3%;
+      bottom: 4%;
+      width: 21%;
+      height: 44%;
+      border: 2px dashed rgba(16, 185, 129, 0.65);
+      background: rgba(16, 185, 129, 0.06);
+      border-radius: 14px;
+      z-index: 9;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: rgba(16, 185, 129, 0.85);
+      font-size: 13px;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    /* 坐标拾取调试浮窗（按 D 键开关） */
+    #coord-inspector {
+      position: absolute;
+      top: 3.5%;
+      right: 3%;
+      z-index: 20;
+      background: rgba(15, 23, 42, 0.9);
+      border: 1px solid #f59e0b;
+      color: #fbbf24;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-family: monospace;
+      font-size: 13px;
+      display: none;
+    }
+
+    /* 底部极简控制条（按 H 键可随安全区一起隐藏） */
+    #control-bar {
+      position: absolute;
+      top: 3.5%;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 15;
+      display: flex;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.75);
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    button {
+      background: transparent;
+      border: 1px solid rgba(255,255,255,0.2);
+      color: #e2e8f0;
+      padding: 5px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 13px;
+      transition: all 0.2s;
+    }
+
+    button.active, button:hover {
+      background: var(--accent-cyan);
+      color: #04101d;
+      border-color: var(--accent-cyan);
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+
+<div id="stage-container">
+  <!-- 顶部标题 -->
+  <div class="hud-header">
+    <h1>电化学界面演化：锂离子脱嵌与双电层重构</h1>
+    <p>Diffusion 预渲染质感底图 + SVG 精准矢量坐标联动演示</p>
+  </div>
+
+  <!-- 快捷切换栏 -->
+  <div id="control-bar">
+    <button id="btn-1" class="active" onclick="setStage(1)">[1] 初始平衡态</button>
+    <button id="btn-2" onclick="setStage(2)">[2] 充电脱嵌特写</button>
+    <button id="btn-3" onclick="setStage(3)">[3] 放电回嵌过程</button>
+    <button onclick="toggleUI()">[H] 隐藏辅助框</button>
+    <button onclick="toggleDebug()">[D] 坐标拾取器</button>
+  </div>
+
+  <!-- 坐标拾取器 -->
+  <div id="coord-inspector">
+    鼠标点击舞台任意位置获取 SVG 精确坐标：<br/>
+    <span id="coord-output">x: -- , y: --</span>
+  </div>
+
+  <!-- 镜头变换容器（底图与 SVG 绑定在一起缩放平移） -->
+  <div id="camera-rig">
+    <!-- 扩散模型底图 bg.png（与 index.html 同目录） -->
+    <div class="diffusion-backdrop"></div>
+
+    <!-- 1920x1080 精准矢量交互层 -->
+    <svg id="vector-overlay" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="anodeGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.45" />
+        </linearGradient>
+        <linearGradient id="cathodeGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#b45309" stop-opacity="0.85" />
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.45" />
+        </linearGradient>
+      </defs>
+
+      <!-- 左侧负极集流体/层状结构示意（中心锁定 217,500） -->
+      <rect x="107" y="280" width="220" height="440" rx="18" fill="url(#anodeGrad)" stroke="#38bdf8" stroke-width="2.5" />
+      <text x="217" y="255" fill="#7dd3fc" font-size="24" text-anchor="middle" font-weight="bold">负极石墨层 (Anode)</text>
+
+      <!-- 中央隔膜区域（位于两极连线中点 x=953） -->
+      <line x1="953" y1="240" x2="953" y2="760" stroke="rgba(255,255,255,0.35)" stroke-width="4" stroke-dasharray="12 10" />
+      <text x="953" y="220" fill="#94a3b8" font-size="20" text-anchor="middle">多孔隔膜 (Separator)</text>
+
+      <!-- 右侧正极材料结构示意（中心锁定 1688,500） -->
+      <rect x="1578" y="280" width="220" height="440" rx="18" fill="url(#cathodeGrad)" stroke="#fbbf24" stroke-width="2.5" />
+      <text x="1688" y="255" fill="#fcd34d" font-size="24" text-anchor="middle" font-weight="bold">正极过渡金属氧化物</text>
+
+      <!-- 动态离子迁移路径（两端精确贴合 327 / 1568 极片内缘） -->
+      <path id="ion-path-1" class="energy-flow" d="M 1568 400 Q 953 330 337 400" fill="none" stroke="#00f0ff" stroke-width="5" opacity="0.3" />
+      <path id="ion-path-2" class="energy-flow" d="M 1568 520 Q 953 520 337 520" fill="none" stroke="#00f0ff" stroke-width="5" opacity="0.3" />
+      <path id="ion-path-3" class="energy-flow" d="M 1568 640 Q 953 690 337 640" fill="none" stroke="#00f0ff" stroke-width="5" opacity="0.3" />
+
+      <!-- 可精确定位移动的锂离子粒子（Li+），初始嵌于正极晶格内 -->
+      <g id="ion-1" class="ion-node" style="transform: translate(1650px, 400px); color: #fbbf24;">
+        <circle r="22" fill="currentColor" />
+        <text y="6" fill="#090d16" font-size="16" font-weight="bold" text-anchor="middle">Li⁺</text>
+      </g>
+      <g id="ion-2" class="ion-node" style="transform: translate(1688px, 520px); color: #fbbf24;">
+        <circle r="22" fill="currentColor" />
+        <text y="6" fill="#090d16" font-size="16" font-weight="bold" text-anchor="middle">Li⁺</text>
+      </g>
+      <g id="ion-3" class="ion-node" style="transform: translate(1650px, 640px); color: #fbbf24;">
+        <circle r="22" fill="currentColor" />
+        <text y="6" fill="#090d16" font-size="16" font-weight="bold" text-anchor="middle">Li⁺</text>
+      </g>
+
+      <!-- 界面双电层高亮标注圈（仅步骤 2 激活） -->
+      <g id="edl-highlight" opacity="0" style="transition: opacity 0.6s ease;">
+        <ellipse cx="332" cy="520" rx="65" ry="180" fill="rgba(0,240,255,0.12)" stroke="#00f0ff" stroke-width="3" stroke-dasharray="8 6" />
+        <text x="427" y="340" fill="#00f0ff" font-size="22" font-weight="bold">← 固液界面双电层 (EDL) 重构区</text>
+      </g>
+    </svg>
+  </div>
+
+  <!-- 讲解状态卡片 -->
+  <div class="hud-card" id="info-card">
+    <span class="step-badge" id="step-tag">STAGE 01 / 平衡态</span>
+    <h2 id="step-title">开路平衡状态：Li⁺ 稳定晶格占位</h2>
+    <p id="step-desc">外电路未施加偏压时，锂离子主要嵌存于正极材料层状晶格中，固液界面维持动态电荷平衡。</p>
+  </div>
+
+  <!-- 数字人绿幕站位安全区 -->
+  <div id="avatar-safe-zone">数字人出镜安全区<br/>(按 H 键隐藏边框)</div>
+</div>
+
+<script>
+  const stages = {
+    1: {
+      tag: "STAGE 01 / 平衡态",
+      title: "开路平衡状态：Li⁺ 稳定晶格占位",
+      desc: "外电路未施加偏压时，锂离子主要嵌存于正极材料层状晶格中，固液界面维持动态电荷平衡。",
+      camera: "scale(1) translate(0px, 0px)",
+      ions: ["translate(1650px, 400px)", "translate(1688px, 520px)", "translate(1650px, 640px)"],
+      ionColor: "#fbbf24",
+      flowOpacity: "0.25",
+      flowReverse: false,
+      edlOpacity: "0"
+    },
+    2: {
+      tag: "STAGE 02 / 充电脱嵌与镜头特写",
+      title: "充电过程：溶剂化 Li⁺ 跨界面嵌入负极",
+      desc: "外加电压驱动 Li⁺ 从正极脱出，穿过电解液与多孔隔膜；镜头推近负极界面，观察溶剂化鞘脱除与双电层重构。",
+      camera: "scale(1.18) translate(293px, -20px)",
+      ions: ["translate(257px, 400px)", "translate(207px, 520px)", "translate(257px, 640px)"],
+      ionColor: "#00f0ff",
+      flowOpacity: "1",
+      flowReverse: false,
+      edlOpacity: "1"
+    },
+    3: {
+      tag: "STAGE 03 / 放电回嵌",
+      title: "放电过程：自发氧化还原与离子回流",
+      desc: "接通外部负载后，Li⁺ 从负极石墨层间脱出并沿电解液回流至正极晶格，释放化学能转化为电能。",
+      camera: "scale(1) translate(0px, 0px)",
+      ions: ["translate(1222px, 400px)", "translate(1032px, 520px)", "translate(1222px, 640px)"],
+      ionColor: "#10b981",
+      flowOpacity: "0.95",
+      flowReverse: true,
+      edlOpacity: "0"
+    }
+  };
+
+  let uiVisible = true;
+  let debugMode = false;
+
+  function setStage(step) {
+    const data = stages[step];
+    if (!data) return;
+
+    document.getElementById("step-tag").textContent = data.tag;
+    document.getElementById("step-title").textContent = data.title;
+    document.getElementById("step-desc").textContent = data.desc;
+    document.getElementById("camera-rig").style.transform = data.camera;
+
+    data.ions.forEach((pos, idx) => {
+      const el = document.getElementById(`ion-${idx + 1}`);
+      el.style.transform = pos;
+      el.style.color = data.ionColor;
+    });
+
+    ["ion-path-1", "ion-path-2", "ion-path-3"].forEach(id => {
+      const p = document.getElementById(id);
+      p.style.opacity = data.flowOpacity;
+      p.classList.toggle("reverse", data.flowReverse);
+    });
+
+    document.getElementById("edl-highlight").style.opacity = data.edlOpacity;
+
+    [1, 2, 3].forEach(i => {
+      document.getElementById(`btn-${i}`).classList.toggle("active", i === step);
+    });
+  }
+
+  function toggleUI() {
+    uiVisible = !uiVisible;
+    document.getElementById("avatar-safe-zone").style.opacity = uiVisible ? "1" : "0";
+    document.getElementById("control-bar").style.opacity = uiVisible ? "1" : "0";
+  }
+
+  function toggleDebug() {
+    debugMode = !debugMode;
+    document.getElementById("coord-inspector").style.display = debugMode ? "block" : "none";
+  }
+
+  // 键盘快捷键绑定（录屏卡点核心）
+  window.addEventListener("keydown", (e) => {
+    if (e.key === "1") setStage(1);
+    if (e.key === "2") setStage(2);
+    if (e.key === "3") setStage(3);
+    if (e.key.toLowerCase() === "h") toggleUI();
+    if (e.key.toLowerCase() === "d") toggleDebug();
+  });
+
+  // 鼠标点击换算为 1920x1080 SVG 精确坐标
+  document.getElementById("stage-container").addEventListener("click", (e) => {
+    if (!debugMode) return;
+    const rect = e.currentTarget.getBoundingClientRect();
+    const x = Math.round(((e.clientX - rect.left) / rect.width) * 1920);
+    const y = Math.round(((e.clientY - rect.top) / rect.height) * 1080);
+    document.getElementById("coord-output").textContent = `x: ${x} , y: ${y}`;
+  });
+</script>
+</body>
+</html>
