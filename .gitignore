@@ -1,7 +1,39 @@
-# 忽略演播层素材与最终高清成片，仅保留极简 Demo 用于仓库测试
+# ==========================================================
+# MAGIC 视频生成引擎 · Git 忽略规则（代码走仓库，大媒体走网盘/Releases）
+# ==========================================================
+
+# 1. 渲染中间帧与临时输出（通配根目录与参考示范目录）
+**/render_frames/
+**/tmp_render/
+**/build_out/
+**/04_Final_Videos/*.mp4
+**/04_Final_Videos/*.mov
+**/04_Final_Videos/*.webm
+**/04_Final_Videos/*.zip
+!**/04_Final_Videos/demo_highlight.mp4
+
+# 2. 工程大体积音视频素材（仅允许放行带 demo_ 前缀的极小测试样片）
+**/03_Projects/**/assets/audio/*.wav
+**/03_Projects/**/assets/audio/*.mp3
+**/03_Projects/**/assets/video/*.mp4
+**/03_Projects/**/assets/video/*.mov
+**/03_Projects/**/assets/video/*.webm
+**/03_Projects/**/assets/hd_avatar/*.mp4
+**/03_Projects/**/assets/hd_avatar/*.mov
+**/03_Projects/**/assets/hd_avatar/*.webm
+!**/03_Projects/**/demo_*.mp4
+!**/03_Projects/**/demo_*.mp3
+
+# 兼容旧路径
 03_HTML_Stage/assets/avatar_clips/*.mp4
 !03_HTML_Stage/assets/avatar_clips/demo_clip.mp4
-04_Final_Videos/*.mp4
-!04_Final_Videos/demo_highlight.mp4
+
+# 3. Python / 本地环境与系统垃圾文件
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
 .DS_Store
 Thumbs.db
+desktop.ini

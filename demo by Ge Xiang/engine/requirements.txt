@@ -1,0 +1,7 @@
+# MAGIC 轻量 Python 压片机依赖
+# 说明：validate_timeline.py 与 render_video.py --dry-run 仅依赖 Python 3 标准库，无需安装任何第三方包。
+# 正式出片（逐帧渲染 MP4）需要安装 Playwright 与系统 FFmpeg：
+#   pip install -r engine/requirements.txt
+#   python -m playwright install chromium
+
+playwright>=1.45.0

@@ -1,95 +1,56 @@
-# ✨ MAGIC: Multi-Avatar Generative Interactive Courseware
+# ✨ MAGIC: Multi-Avatar Generative Interactive Courseware Engine
 
-[English](#english) | [中文说明](#中文说明)
-
-> **An AI-powered workflow for producing popular science and teaching videos—combining biometric digital avatars with interactive HTML staging to deliver high-definition educational videos.**
-> 
-> **面向材料化学与科学科普的多数字人融合交互式课件 AI 工作流：以交互式 HTML 为演播中间层，实现真人生物特征数字人与教学模型深度联动，最终交付高清教学科普视频。**
+> 面向材料化学科普与高校教学的**数字人交互视频生成引擎**：以原生 HTML 为可编程演播中间层，融合**程序化 2D 卡通数字人动作交互**与**高潮电影级高清数字人三明治合成**，通过轻量 Python 压片机确定性输出**课堂断点常速版**与**新媒体高速发布版**。
 
 ---
-## 📁 开发中版本的 协作与提交说明
 
-为了保证主分支 `main` 随时是可运行的稳定版本，大家统一按下面流程协作：
-
-1. **🌿 各用各的分支（严禁直推 `main`）**  
-   主分支已开启保护规则，直接推送会被拦截。每人固定在自己的分支上开发（例如 `dev-姓名拼音`），用 AI 或 Trae 写完代码后，也一样只提交到自己的分支。
-
-2. **🔄 开工前先同步**  
-   每次开始新功能前，先把 `main` 的最新代码拉取/合并回自己的分支，避免基于旧版本改出大面积冲突。
-
-3. **📬 改完提 Pull Request（PR）**  
-   完成一段功能后，在 GitHub 上发起从 `自己的分支 → main` 的 PR，并在标题里写清“改了什么功能”。老师审核通过后再合并。
-
-4. **💥 遇到冲突先看分支名**  
-   提示冲突时，先看 `<<<<<<<` 和 `>>>>>>>` 后面跟着的分支名（`Current` 是当前打开的分支，`Incoming` 是准备合并进来的分支）。不确定保留哪一版时，截图发群里一起确认，**确认后记得把冲突标记符号删干净再提交**。
-
-5. **📂 守好各自责任区**  
-   每人只修改自己负责的文件夹里的文件；确实需要动别人的目录或根目录公共文件时，先在群里打个招呼。
-
----
-<a id="english"></a>
-
-## 🌐 English Overview
-
-### 📖 Project Background & Team
-**MAGIC** was initiated in **2026** as an undergraduate capstone project in **Materials Chemistry**. Supervised by university faculty and developed collaboratively by a team of three incoming postgraduate students (with zero prior coding background via AI-assisted engineering), the project transforms static scientific concepts into engaging popular science and teaching videos.
-
-### 🏗️ Workflow Architecture
+## 🏗️ 核心流水线
 
 ```mermaid
-graph LR
-    A[Materials Chemistry Textbook / Concepts] --> B[01_Prompts: Script & Storyboard]
-    B --> C1[Gemini: Interactive HTML Model Modules]
-    B --> C2[Biometric Digital Avatar Clips]
-    C1 & C2 --> D[DeepSeek Harness & 02_Templates Stitching]
-    D --> E[03_HTML_Stage: Interactive Avatar-Model Canvas]
-    E --> F[04_Final_Videos: High-Definition Teaching & Popular Science Video]
+flowchart LR
+    A["脚本 + 语义锚点 Cue (CHEN)"] --> B["配音 / 高潮数字人 + 毫秒对齐 (LIAO)"]
+    B --> C["script_timeline.json (唯一契约)"]
+    C --> D["HTML 演播舞台 + 2D 卡通动作库 (ZHAO)"]
+    D --> E["Python 压片机 (Playwright + FFmpeg)"]
+    E --> F1["课堂常速版: 分段 MP4 + 断点播放器"]
+    E --> F2["发布高速版: 合并 MP4 (16:9 / 9:16)"]
 ```
 
-### 🌟 Core Features
-* **Biometric Digital Avatars:** Clones authorized facial and vocal characteristics of instructors and students to build relatable multi-avatar teaching teams.
-* **Interactive HTML as a Programmable Stage:** Uses lightweight, zero-dependency `HTML + CSS + JS` pages as an intermediate visual stage where dynamic 2D/3D materials chemistry models respond to narration cues.
-* **Multi-LLM Orchestration:** Combines Gemini for generating interactive scientific model modules with DeepSeek Harness for stitching modules, marking interaction cues, and crafting natural speaker scripts.
-* **Device-Agnostic Video Delivery:** Captures and composites the interactive HTML stage and multi-avatar narration into standalone `.mp4` videos—eliminating local storage limits, browser compatibility issues, and complex classroom setup.
+## 📂 仓库导航（渐进式阅读）
 
-### 📂 Repository Structure
-* `01_Prompts/`: Standardized prompt chains for scriptwriting, HTML model generation, and DeepSeek stage cueing.
-* `02_Templates/`: 16:9 visual stylesheets (`theme.css`), HTML stage skeletons (`stage_template.html`), and reusable UI components.
-* `03_HTML_Stage/`: Interactive HTML staging files used to drive model demonstrations and avatar synchronization.
-* `04_Final_Videos/`: Output directory for rendered high-definition teaching and popular science videos (with GitHub Releases hosting for full-length files).
-* `docs/`: Team onboarding guides (AI editors + GitHub Desktop) and recording/compositing specifications.
+| 目录 / 文件 | 用途 | 读者 / 说明 |
+| :--- | :--- | :--- |
+| [AGENTS.md](AGENTS.md) | AI 编程助手总规约与红线（**< 60 行**） | Trae / Cursor / Agent |
+| [CHANGELOG.md](CHANGELOG.md) | 项目版本演进与关键架构决策日志 | 导师 & 全员 |
+| [docs/](docs/) | 按需展开的细则：架构、契约、分工与 A/B 实验、历史勘误 | 按模块按需查阅 |
+| [demo by Ge Xiang/](demo%20by%20Ge%20Xiang/) | **⭐ 导师参考引擎与示范 Demo**（含可运行舞台、2D 卡通动作库、课堂断点播放器、契约与压片机） | **三位同学重点参考此目录！** |
+| [archive/](archive/) | 第 1 周破冰作业与立项初期 `workflow/` 旧资料只读归档 | 仅作历史回溯，见 [archive/README.md](archive/README.md) |
 
----
+## 🚀 3 分钟体验参考 Demo（学生必看）
 
-<a id="中文说明"></a>
+1. **先看参考目录总览**：阅读 [demo by Ge Xiang/README.md](demo%20by%20Ge%20Xiang/README.md)，按角色定位各自参考代码。
+2. **预览演播舞台与卡通人交互**：浏览器双击 [demo by Ge Xiang/02_Templates/stage_template.html](demo%20by%20Ge%20Xiang/02_Templates/stage_template.html)，体验 `walk_to` / `reach_to` / `point_at` 与高潮三明治分层。
+3. **体验课堂断点播放**：双击 [demo by Ge Xiang/02_Templates/classroom_player.html](demo%20by%20Ge%20Xiang/02_Templates/classroom_player.html)，体验末帧自动暂停与空格/翻页笔续播。
+4. **运行契约校验与压片机干跑**（进入 `demo by Ge Xiang` 目录执行）：
+   `python engine/validate_timeline.py schema/example_timeline.json`
 
-## 🇨🇳 中文说明
+## 📖 按需深入文档
 
-### 📖 项目背景与团队
-**MAGIC** 项目于 **2026 年**正式启动，是一项面向高校理工科（聚焦**材料化学**方向）教学与科学科普的本科团队毕业设计项目。项目由材料化学方向导师发起并担任总导演，带领三名已获研究生推免资格（保研）的工科本科生，采用“**AI 辅助工程（Vibe Coding）+ HTML 交互演播中间层 + 现成数字人管线**”的轻量级路线协同研发。
+- 三明治分层、双层数字人、双倍速与 9:16 Preset → [docs/architecture.md](docs/architecture.md)
+- `script_timeline.json` 契约字段与卡通人动作手册 → [docs/cue-schema.md](docs/cue-schema.md)
+- 三人职责边界、2 周合龙节奏与 A/B 对比实验 → [docs/student-roles.md](docs/student-roles.md)
+- 早期 `workflow/` PDF 资料勘误与避坑 → [docs/legacy-notes.md](docs/legacy-notes.md)
 
-### 🌟 核心特色与技术创新
-1. **真人生物特征多数字人融合**：采集师生真实外貌与音色特征，打造多角色协同出镜的数字人教学团队，提升课堂教学与科学科普的亲和力。
-2. **HTML 作为交互演播中间层**：放弃笨重的传统三维渲染软件，利用 AI 快速生成原生 `HTML + CSS + JS` 交互式科学模型网页（如晶体结构演化、相图调节、电化学机理动态演示）作为“可编程演播舞台”，让数字人在讲解过程中与网页模型实时联动。
-3. **双模型协同编排管线**：利用 **Gemini** 批量生成统一视觉风格的交互式模型微模块，结合 **DeepSeek Harness** 完成多模块智能缝合、生成清晰的操作触发提示位置与口语化演讲词。
-4. **无部署负担的高清视频交付**：考虑到多数字人素材与高清动态模型体积较大，最终将交互演播过程录制合成为高画质 `.mp4` 教学科普视频成片，彻底摆脱播放端硬件性能、浏览器环境与文件容量限制，便于课堂播放与新媒体传播。
+## 🌿 Git 协作与文档铁律（6 条）
 
-### 👥 毕设团队分工与 12 周推进规划
-* **团队分工（流水线解耦，每人独立毕设课题）**：
-  * **学生 ZHAO（舞台运行时 / 演播框架与交互组件组长）**：负责演播舞台运行时——维护 16:9 录屏级全局样式表（`theme.css`）、演播台母版（`stage_template.html`）、标准状态控制接口（setStageState()）、cue 事件总线与翻页事件监听，开发通用矢量交互组件（参数滑块、动态图表、高亮标注）。核心指标：帧率、交互响应时延、离线合规率。**职责边界**：不生成数字人素材、不撰写课程逐字稿。
-  * **学生 CHEN（内容上游 / 提示词工程与脚本分镜）**：负责“教材 → 逐字稿 → 交互分镜 → cue 表”的内容生产流水线，构建标准化 Prompt 链与输出逻辑 Cue 表（写明 step_id、触发词锚点 trigger_text、动作指令和目标元素），构建 DeepSeek Harness 双模型协同工作流，实现多模块缝合、操作提示定位与口语化剧本（script_timeline.json）。负责上半场课程（`lesson_01`）的上游脚本与 Cue 生成。核心指标：知识点覆盖率、cue 表正确率、人工修改量。**职责边界**：不改舞台样式与组件代码、不生成音视频素材。
-  * **学生 LIAO（下游合成 / 数字人工程与音画合成）**：负责“逐字稿 → 数字人片段 → 成片”的音视频管线，含师生生物特征数字人生成（音色克隆与口型驱动）、生成音频并做完逐字时间戳对齐后，由脚本自动把绝对时间码（start_ms / end_ms）回填进最终的 script_timeline.json 交给舞台、交互演播的确定性录制与视频后期合成，负责下半场课程（`lesson_02`）的音画合成 、负责多角色协同表达调优，并批量生成各角色绿幕语音素材与完成全片字幕对齐。核心指标：音色相似度、口型同步误差、音画偏移。**职责边界**：不改舞台模板与 cue 总线、不定分镜内容。
-  * **三方接口契约**：以 `cue JSON schema`（时间码 + 目标元素 + 动作指令）为唯一交接格式——ZHAO 定义格式、CHEN 生产内容、LIAO 消费动作，任何一方修改 schema 必须三方同步；三人各自拥有独立目录，不写同一批文件。
-* **12 周研发节奏**：第 1 周契约锁定（接口定义、舞台模板与数字人底模定型）第 2–7 周三线并行核心原型（编排管线）和精修与录屏（导师审校物化参数、高帧率交互录屏与数字人批量合成）第 8–9 周管线合龙（多轨合成输出课堂版与科普版 .mp4 成片）第 10–12 周课堂实测评估、Release 成片发布与三份独立毕业论文撰写。
+1. **严禁直推 `main`**：每人固定在个人分支开发（如 `dev-姓名拼音`），完成后提 Pull Request 经导师审核合并。
+2. **开工先同步**：每天动工前先拉取/合并最新 `main` 到个人分支，避免基于旧版本冲突。
+3. **严禁大文件进库**：渲染帧、成片 `.mp4`、未压缩音频均走 `.gitignore`，大素材走网盘或 GitHub Releases。
+4. **严守责任区**：只改自己负责目录；修改公共契约或引擎底座须先同步全员并更新 [CHANGELOG.md](CHANGELOG.md)。
+5. **命名规范**：学生新建代码、脚本与素材路径**禁止包含空格**（`demo by Ge Xiang/` 为导师示范特例目录）。
+6. **根目录渐进式披露**：根目录下需要人或 AI 阅读的文件（如 `README.md`、`AGENTS.md`、`CHANGELOG.md`）必须采用**渐进式披露架构**——首页极简提炼、控制篇幅，详细设计与手册一律下沉到 `docs/` 按需链接，让人和 AI 都读得过来、读得懂。
 
-### 🚀 快速开始（零代码复刻指南）
-1. **克隆仓库**：使用 **GitHub Desktop** 将本仓库 Clone 至本地（全程可视化点击，无需命令行）。
-2. **体验演播中间层**：使用浏览器打开 `03_HTML_Stage/` 下的示例 HTML 演播页面，体验模型交互与数字人槽位联动。
-3. **获取完整高清视频成片**：受 Git 仓库单文件体积限制，完整版高清科普与教学视频已上传至本仓库右侧 **[Releases]** 页面，下载后放入 `04_Final_Videos/` 目录即可观看。
+## 📜 开源协议
 
----
-
-## 📜 开源协议 (License)
-本项目采用**代码与教学内容双协议**授权：
-* **工作流提示词库、HTML/CSS 演播母版与组件**：遵循仓库根目录 `LICENSE` 文件协议（**GNU General Public License v3.0**）。
-* **材料化学专业教案脚本、分镜及师生数字人示范视频成片**：采用 **[CC BY-NC-SA 4.0（署名-非商业性使用-相同方式共享）](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)** 协议授权，仅供高校教学与非商业科普交流使用；所有生物特征数据均已获得出镜师生本人明确授权。
+- **引擎代码、模板与提示词库**：遵循根目录 [LICENSE](LICENSE)（GNU GPL v3.0）。
+- **材料化学教案脚本、分镜与师生数字人示范视频**：遵循 [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/deed.zh)；出镜师生生物特征均已获本人明确授权。
