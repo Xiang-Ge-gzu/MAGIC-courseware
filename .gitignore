@@ -21,8 +21,13 @@
 **/03_Projects/**/assets/hd_avatar/*.mp4
 **/03_Projects/**/assets/hd_avatar/*.mov
 **/03_Projects/**/assets/hd_avatar/*.webm
-!**/03_Projects/**/demo_*.mp4
-!**/03_Projects/**/demo_*.mp3
+**/04_projects/**/assets/**/*.wav
+**/04_projects/**/assets/**/*.mp3
+**/04_projects/**/assets/**/*.mp4
+**/04_projects/**/assets/**/*.mov
+**/04_projects/**/assets/**/*.webm
+!**/demo_*.mp4
+!**/demo_*.mp3
 
 # 兼容旧路径
 03_HTML_Stage/assets/avatar_clips/*.mp4

@@ -1,42 +1,48 @@
-# Changelog
+# 📝 Changelog · 项目修改日志
 
-本项目修改日志遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 规范，并采用**渐进式披露**：顶部只呈现最新里程碑摘要，技术细则链接至 `docs/`。
+本项目日志遵循 [Keep a Changelog](https://keepachangelog.com/zh-CN/1.1.0/) 规范，并采用**渐进式披露**：顶部只看最新里程碑，细则按需链接至 `docs/`。
 
-> **协作约定**：凡涉及架构、契约、模板或引擎能力变更的 PR，合并前必须在 `[Unreleased]` 对应分类下新增简洁记录。
-
----
-
-## [Unreleased]
-
-### Planned
-- 三位同学研读 [demo by Ge Xiang/](demo%20by%20Ge%20Xiang/) 参考原型，确定统一材料化学长示范 Demo 选题。
-- 完成 LIAO 高清数字人工具选型（绿幕 / Alpha 透明通道）与音字强制对齐脚本接入。
-- 第 2 周跑通首个 15 秒端到端垂直切片成片（常规卡通人互动 + 高潮电影级空镜与高清数字人三明治合成）。
+> 🔔 **协作约定**：凡涉及架构、契约、模板或引擎能力的 PR，合并前请在 `[Unreleased]` 下追加一条简洁记录。
 
 ---
 
-## [0.2.0] - 2026-12-20
+## 🚧 [Unreleased]
 
-### Architecture Pivot（核心路线定调）
-- **定位收口**：彻底定调为**材料化学数字人交互视频生成引擎**；将早期 `workflow/协作建议.pdf` 的“90 分钟离线网页教案”路线降级归档至 [archive/](archive/)（详见 [docs/legacy-notes.md](docs/legacy-notes.md)）。
-- **双输出 & 双倍速**：确立分段确定性渲染 MP4 管线——输出**课堂常速版（分段 MP4 + 末帧自动暂停本地播放器）**与**发布高速版（合并 MP4，一期 16:9，抖音 9:16 采用 Preset 封装）**。
-- **双层数字人 + 三明治分层**：确立“常规 80% 舞台内置程序化 2D 卡通人动作库 + 高潮 20% 高清写实数字人视频 + AI 电影级空镜底层 + 精准前景标注层”架构。
-- **毕业论文实验位**：在工程模板与时间轴契约中引入三人正/反技术路线 `ab_experiments/` 对照位。
-
-### Added
-- **渐进式披露文档体系**：新增 [AGENTS.md](AGENTS.md)、[CHANGELOG.md](CHANGELOG.md) 与 `docs/`（`architecture.md`、`cue-schema.md`、`student-roles.md`、`legacy-notes.md`）；并在 `README.md` Git 铁律中明确根目录人/AI 文档须遵循渐进式披露架构。
-- **导师参考引擎示范目录 [demo by Ge Xiang/](demo%20by%20Ge%20Xiang/)**：集中收纳完整可离线运行的 V1 参考实现，含唯一契约 `schema/`、标准化提示词 `01_Prompts/`、带 2D 卡通动作库与三明治分层及课堂断点播放器的 `02_Templates/`、工程与 A/B 实验模板 `03_Projects/demo_template/`、以及轻量 Python 校验/压片机 `engine/`。
-- **历史归档目录 [archive/](archive/)**：归档第 1 周三位同学破冰作业（`chenzhaoyang/`、`zhaojy/`、`LiaoShaoxiong/`）、早期手动舞台原型 `demo/` 及立项 `workflow/` PDF，并附 [archive/README.md](archive/README.md) 说明。
-
-### Changed
-- 精简重构 [README.md](README.md)（保持极简目录与渐进式导航），消除旧文档间路线冲突，新增根目录渐进式披露铁律。
-- 强化 [.gitignore](.gitignore)，通配阻断任意目录下渲染中间帧、大体积音视频与 Python 缓存进入 Git。
+### 🎯 近期计划（Planned）
+- **🧪 确定长示范 Demo 选题**：三位同学研读 [demo by Ge Xiang/](demo%20by%20Ge%20Xiang/) 参考原型，确定统一材料化学专题与 A/B 对照组。
+- **🎙️ 接入高清数字人与强制对齐**：LIAO 敲定绿幕/Alpha 数字人工具，跑通 `trigger_text` 毫秒时间码自动回填。
+- **🎬 第 2 周端到端垂直切片**：产出首个 15 秒实测成片（常规卡通人互动 + 高潮电影级空镜与高清数字人三明治合成）。
 
 ---
 
-## [0.1.0] - 2026-12-10（历史基线，已归档至 `archive/`）
+## 🚀 [0.2.0] - 2026-12-20
 
-### Added
-- 立项初始化仓库、GPL-3.0 协议与 `workflow/` 原始需求/协作建议 PDF。
-- 混合渲染 16:9 演播舞台初始原型（`archive/demo/`）。
-- 三名本科生第 1 周破冰实战原型提交（`archive/chenzhaoyang/`、`archive/zhaojy/`、`archive/LiaoShaoxiong/`）。
+### 🧭 核心路线定调（Architecture Pivot）
+1. **🎬 彻底定调为视频生成引擎**  
+   放弃早期“90 分钟离线网页教案”路线（已归档至 [archive/](archive/)，勘误见 [docs/legacy-notes.md](docs/legacy-notes.md)），专注材料化学数字人交互视频生成引擎。
+
+2. **⚡ 双模输出与双倍速重渲**  
+   确立分段确定性渲染管线——同步支持**课堂常速分段版（含末帧自动暂停本地播放器）**与**发布高速合并版（一期 16:9，抖音 9:16 采用 Preset 封装）**。
+
+3. **🧑‍🏫 双层数字人与三明治分层**  
+   确立“80% 舞台内置 2D 卡通动作库 + 20% 高潮电影级空镜与高清写实数字人三明治合成”架构，并预留毕业论文三人 `ab_experiments/` 对照位。
+
+### ✨ 新增内容（Added）
+- **🛠️ 学生独立开发区 [workspace/](workspace/)**：物理隔离导师只读示范区 `demo by Ge Xiang/`，按三人软件工程产出 1 对 1 建立 `01_prompts_chen/`、`02_stage_zhao/`、`03_av_engine_liao/`（显性沉淀 LIAO 的音字对齐、抠像、压片引擎与评测脚本）、`04_projects/` 与 `schema/`。
+- **🌐 GitHub Pages 在线试玩**：新增 `.nojekyll` 并接入在线可玩的演播舞台与课堂断点播放器链接。
+- **📖 渐进式披露文档体系**：新增 [AGENTS.md](AGENTS.md)、[CHANGELOG.md](CHANGELOG.md) 与 `docs/` 四份按需细则，并在 `README.md` 置顶渐进式披露铁律。
+- **⭐ 导师参考引擎目录 [demo by Ge Xiang/](demo%20by%20Ge%20Xiang/)**：集中提供可离线运行的完整 V1 参考实现（含唯一契约 `schema/`、提示词链 `01_Prompts/`、带 2D 卡通动作库与课堂断点播放器的 `02_Templates/`、工程与 A/B 模板 `03_Projects/`、以及轻量 Python 压片机 `engine/`）。
+- **🗄️ 历史归档目录 [archive/](archive/)**：归档第 1 周破冰作业、早期 `demo/` 与 `workflow/` PDF，附 [archive/README.md](archive/README.md)。
+
+### 🔧 调整优化（Changed）
+- **🌐 重构中英双语 [README.md](README.md)**：置顶 6 条 Git 协作与文档铁律，中英文 1:1 对齐，并采用清爽的 Emoji 标题卡片排版。
+- **🛡️ 强化 [.gitignore](.gitignore)**：通配阻断任意目录下的渲染中间帧、大体积音视频与 Python 缓存进入仓库。
+
+---
+
+## 🕰️ [0.1.0] - 2026-12-10（历史基线，已归档至 `archive/`）
+
+### ✨ 初始里程碑（Added）
+- **🏁 立项初始化**：建立仓库、GPL-3.0 协议与 `workflow/` 原始需求/协作建议 PDF。
+- **🧪 早期舞台原型**：创建 16:9 手动卡点混合渲染原型（`archive/demo/`）。
+- **🎓 第 1 周破冰验收**：三位同学提交各自独立交互网页与本地视频嵌入原型（`archive/chenzhaoyang/`、`archive/zhaojy/`、`archive/LiaoShaoxiong/`）。

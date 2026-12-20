@@ -4,7 +4,7 @@
 
 ## 1. 核心架构与文档红线（严禁违反）
 
-1. **根目录渐进式披露**：根目录下供人或 AI 阅读的入口文档（`README.md`、`AGENTS.md`、`CHANGELOG.md`）必须精炼分层，禁止堆砌长篇细节；细则统一写入 `docs/` 按需索引。
+1. **根目录渐进式披露与人类文档风格**：根目录下供人或 AI 阅读的入口文档（`README.md`、`AGENTS.md`、`CHANGELOG.md`）必须精炼分层，细则写入 `docs/` 按需索引；所有面向人类阅读的 Markdown 文档统一采用「**Emoji 图标 + 加粗短标题 + 换行简明说明**」的清爽排版。
 2. **确定性优先**：所有舞台动画（镜头推拉、元素位移、卡通人动作）**必须由 `window.MAGIC_STAGE.renderAt(timeMs)` 纯函数式驱动**；禁止用不可控的 `setTimeout` 或无锚点 CSS `transition` 作主渲染逻辑。
 3. **严禁 Base64 塞音视频**：不得将 `.mp4`/`.wav`/`.mp3` 转 Base64 写进 HTML；一律使用本地相对路径或时间轴引用。
 4. **严禁 CSS `mix-blend-mode` 做人像去背**：高清数字人抠像必须由 FFmpeg `chromakey` 或带 Alpha 通道视频在合成层处理。
@@ -21,11 +21,15 @@
 | 查看三人职责边界、2 周里程碑或毕业论文 A/B 实验 | [docs/student-roles.md](docs/student-roles.md) |
 | 核查 `archive/` 历史破冰作业与早期 PDF 勘误 | [archive/README.md](archive/README.md) + [docs/legacy-notes.md](docs/legacy-notes.md) |
 
-## 3. 仓库分区与修改边界
+## 3. 仓库分区与修改边界（严禁越界）
 
-- `demo by Ge Xiang/` → **导师 V1 参考示范引擎**（供 CHEN / ZHAO / LIAO 学习与参照搭建正式工程，请勿随意破坏）
-- `archive/` → **历史破冰作业与立项初期 PDF 归档**（只读参考，勿修改）
-- `docs/` & `CHANGELOG.md` → 架构、契约、分工文档与版本修改日志（实质变更后须在 `CHANGELOG.md` 追加记录）
+- `workspace/01_prompts_chen/` → **CHEN**（教材转脚本/Cue 提示词链、空镜 Prompt 与上游校验）
+- `workspace/02_stage_zhao/` → **ZHAO**（16:9 舞台运行时、2D 卡通动作库、可视化组件与课堂播放器）
+- `workspace/03_av_engine_liao/` → **LIAO**（配音/高清数字人预处理、音字强制对齐回填、FFmpeg 三明治抠像与压片引擎、评测脚本）
+- `workspace/04_projects/` & `workspace/schema/` → **三方合龙区与正式契约**（修改契约须三方同步并更新 `CHANGELOG.md`）
+- `demo by Ge Xiang/` → **🔒 导师 V1 参考示范引擎（只读！学生与 AI 严禁向此目录写入新作品或修改）**
+- `archive/` → **🔒 历史破冰作业与立项初期 PDF 归档（只读，勿修改）**
+- `docs/` & `CHANGELOG.md` → 公共架构、契约、分工文档与版本修改日志
 
 ## 4. 变更前最小自检清单
 
