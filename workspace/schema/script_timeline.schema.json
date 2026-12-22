@@ -1,0 +1,502 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://magic-courseware.local/schema/script_timeline.schema.json",
+  "title": "MAGIC Script Timeline Schema",
+  "description": "三方唯一交接契约（workspace/schema 正式版）：连接上游脚本/语义锚点(CHEN)、下游音频/高潮数字人毫秒对齐(LIAO)与 HTML 演播舞台/Python 压片机(ZHAO & Engine)。",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "project_id",
+    "title",
+    "timing_status",
+    "stage_config",
+    "profiles",
+    "segments"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "const": "1.0.0"
+    },
+    "project_id": {
+      "type": "string",
+      "pattern": "^[a-z0-9_\\-]+$"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1
+    },
+    "topic_domain": {
+      "type": "string"
+    },
+    "timing_status": {
+      "type": "string",
+      "enum": [
+        "draft",
+        "aligned"
+      ]
+    },
+    "ab_variant": {
+      "type": "string",
+      "description": "毕业论文正/反技术路线对照实验标签，如 baseline_engine / zhao_a_static_pip / chen_a_unconstrained / liao_a_naive_speedup"
+    },
+    "stage_config": {
+      "type": "object",
+      "required": [
+        "width",
+        "height",
+        "fps",
+        "stage_html"
+      ],
+      "properties": {
+        "width": {
+          "type": "integer",
+          "minimum": 640
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 360
+        },
+        "fps": {
+          "type": "integer",
+          "enum": [
+            24,
+            25,
+            30,
+            60
+          ]
+        },
+        "stage_html": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "profiles": {
+      "type": "object",
+      "required": [
+        "classroom",
+        "social_fast"
+      ],
+      "properties": {
+        "classroom": {
+          "$ref": "#/$defs/profileConfig"
+        },
+        "social_fast": {
+          "$ref": "#/$defs/profileConfig"
+        }
+      }
+    },
+    "segments": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/segment"
+      }
+    }
+  },
+  "$defs": {
+    "profileConfig": {
+      "type": "object",
+      "required": [
+        "label",
+        "layout",
+        "concat",
+        "generate_player"
+      ],
+      "properties": {
+        "label": {
+          "type": "string"
+        },
+        "layout": {
+          "type": "string",
+          "enum": [
+            "16x9",
+            "9x16_preset"
+          ]
+        },
+        "concat": {
+          "type": "boolean"
+        },
+        "generate_player": {
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
+    },
+    "timingProfile": {
+      "type": "object",
+      "required": [
+        "duration_ms",
+        "cue_times"
+      ],
+      "properties": {
+        "duration_ms": {
+          "type": "integer",
+          "minimum": 500
+        },
+        "audio_src": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "cue_times": {
+          "type": "object",
+          "additionalProperties": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "description": "必须覆盖本段全部 cue_id 的毫秒时间码；缺失时运行时仅以 idx*2000 作为 draft 预览回退"
+        }
+      },
+      "additionalProperties": false
+    },
+    "segment": {
+      "type": "object",
+      "required": [
+        "segment_id",
+        "title",
+        "avatar_mode",
+        "backdrop",
+        "pause_after_in_classroom",
+        "narration_text",
+        "timings",
+        "cues"
+      ],
+      "properties": {
+        "segment_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "avatar_mode": {
+          "type": "string",
+          "enum": [
+            "cartoon",
+            "hd_climax"
+          ]
+        },
+        "pause_after_in_classroom": {
+          "type": "boolean"
+        },
+        "classroom_prompt": {
+          "type": "string"
+        },
+        "narration_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "backdrop": {
+          "type": "object",
+          "required": [
+            "type"
+          ],
+          "properties": {
+            "type": {
+              "type": "string",
+              "enum": [
+                "image",
+                "video",
+                "solid"
+              ],
+              "description": "image / video / solid；type=video 时压片机跳过 bg 抓帧并直接以该视频作 L0，舞台侧仅按 currentTime 做预览寻帧（非严格逐帧抓帧责任方）"
+            },
+            "src": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "color": {
+              "type": "string"
+            },
+            "loop": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": false
+        },
+        "hd_avatar": {
+          "type": [
+            "object",
+            "null"
+          ],
+          "required": [
+            "src",
+            "keying",
+            "rect"
+          ],
+          "properties": {
+            "src": {
+              "type": "string"
+            },
+            "keying": {
+              "type": "string",
+              "enum": [
+                "chromakey",
+                "alpha"
+              ]
+            },
+            "key_color": {
+              "type": "string"
+            },
+            "similarity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "blend": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "rect": {
+              "type": "object",
+              "required": [
+                "x",
+                "y",
+                "w",
+                "h"
+              ],
+              "properties": {
+                "x": {
+                  "type": "integer"
+                },
+                "y": {
+                  "type": "integer"
+                },
+                "w": {
+                  "type": "integer",
+                  "minimum": 64
+                },
+                "h": {
+                  "type": "integer",
+                  "minimum": 64
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "timings": {
+          "type": "object",
+          "required": [
+            "classroom",
+            "social_fast"
+          ],
+          "properties": {
+            "classroom": {
+              "$ref": "#/$defs/timingProfile"
+            },
+            "social_fast": {
+              "$ref": "#/$defs/timingProfile"
+            }
+          }
+        },
+        "cues": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/cue"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "cue": {
+      "type": "object",
+      "required": [
+        "cue_id",
+        "trigger_text",
+        "stage",
+        "avatar"
+      ],
+      "properties": {
+        "cue_id": {
+          "type": "string",
+          "pattern": "^[a-z0-9_\\-]+$"
+        },
+        "trigger_text": {
+          "type": "string",
+          "minLength": 1
+        },
+        "subtitle": {
+          "type": "string"
+        },
+        "stage": {
+          "type": "object",
+          "properties": {
+            "badge": {
+              "type": "string"
+            },
+            "title": {
+              "type": "string"
+            },
+            "desc": {
+              "type": "string"
+            },
+            "camera": {
+              "type": "object",
+              "properties": {
+                "scale": {
+                  "type": "number",
+                  "minimum": 0.5,
+                  "maximum": 3.0
+                },
+                "tx": {
+                  "type": "number"
+                },
+                "ty": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            "ion_positions": {
+              "type": "array",
+              "items": {
+                "type": "array",
+                "prefixItems": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "number"
+                  }
+                ],
+                "minItems": 2,
+                "maxItems": 2
+              }
+            },
+            "ion_color": {
+              "type": "string"
+            },
+            "flow_opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "flow_reverse": {
+              "type": "boolean"
+            },
+            "edl_opacity": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "spotlight": {
+              "type": [
+                "object",
+                "null"
+              ],
+              "properties": {
+                "x": {
+                  "type": "number"
+                },
+                "y": {
+                  "type": "number"
+                },
+                "r": {
+                  "type": "number"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": false
+            }
+          },
+          "additionalProperties": false
+        },
+        "avatar": {
+          "type": "object",
+          "required": [
+            "action"
+          ],
+          "properties": {
+            "action": {
+              "type": "string",
+              "enum": [
+                "idle",
+                "walk_to",
+                "point_at",
+                "reach_to",
+                "react",
+                "handoff_hd"
+              ]
+            },
+            "x": {
+              "type": "number"
+            },
+            "y": {
+              "type": "number"
+            },
+            "facing": {
+              "type": "string",
+              "enum": [
+                "left",
+                "right"
+              ]
+            },
+            "duration_ms": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "target_x": {
+              "type": "number"
+            },
+            "target_y": {
+              "type": "number"
+            },
+            "prop_id": {
+              "type": "string",
+              "description": "reach_to 联动道具 ID：支持 ion-1 / ion-2 / ion-3，或场景中带 data-prop-id 且提供 data-x / data-y 的元素"
+            },
+            "drag_to": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "minItems": 2,
+              "maxItems": 2,
+              "description": "V1 预留字段：粒子位移由 stage.ion_positions 插值驱动，舞台当前不消费 drag_to"
+            },
+            "use_pointer": {
+              "type": "boolean"
+            },
+            "mood": {
+              "type": "string",
+              "enum": [
+                "explain",
+                "emphasize",
+                "think",
+                "celebrate"
+              ],
+              "description": "表情徽章：emphasize='!' / think='?' / celebrate='★'；explain 不显示徽章"
+            },
+            "speaking": {
+              "type": "boolean"
+            },
+            "fade_ms": {
+              "type": "integer",
+              "minimum": 0,
+              "description": "handoff_hd 淡出时长(ms)，默认 400；由舞台按确定性时间函数插值透明度，不依赖 CSS transition"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

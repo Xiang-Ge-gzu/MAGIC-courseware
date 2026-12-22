@@ -13,6 +13,13 @@
 - **🎙️ 接入高清数字人与强制对齐**：LIAO 敲定绿幕/Alpha 数字人工具，跑通 `trigger_text` 毫秒时间码自动回填。
 - **🎬 第 2 周端到端垂直切片**：产出首个 15 秒实测成片（常规卡通人互动 + 高潮电影级空镜与高清数字人三明治合成）。
 
+### ✨ 新增内容（Added）
+- **🎨 ZHAO 自研舞台骨架（[workspace/02_stage_zhao/](workspace/02_stage_zhao/)）**：新增 `theme.css`、`stage_template.html`、`avatar_rig.js`、`stage_runtime.js`、`classroom_player.html`、`default_timeline.js` 与底图 `assets/bg.png`；`renderAt(t)` 隐藏态全量复位、聚光标签真实测宽、`handoff_hd` 按 `fade_ms` 确定性淡出，离线 `file://` 零报错零外网请求。
+- **📜 正式契约落地（[workspace/schema/](workspace/schema/)）**：建立正式版 `script_timeline.schema.json` 与指向自研舞台的 `example_timeline.json`。
+
+### 🔧 调整优化（Changed）
+- **🧊 契约冻结提案 C-1~C-7（待 CHEN / LIAO 三方确认）**：保持 `schema_version: "1.0.0"`；新增可选 `avatar.fade_ms`；补充 `prop_id` / `drag_to` / `mood` / 视频底图 / `cue_times` 语义说明；对 `stage / avatar / cue / segment / backdrop / hd_avatar / camera / spotlight / rect / profileConfig / timingProfile` 启用 `additionalProperties: false`；同步更新 [docs/cue-schema.md](docs/cue-schema.md) 与 [workspace/schema/README.md](workspace/schema/README.md)。
+
 ---
 
 ## 🚀 [0.2.0] - 2026-12-20
