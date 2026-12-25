@@ -18,7 +18,7 @@
 | `workspace/02_stage_zhao/assets/bg.png` | 舞台底图（2688×1512 PNG；时间轴引用 `../02_stage_zhao/assets/bg.png`） |
 | `workspace/schema/script_timeline.schema.json` | 正式契约 schema（保持 `schema_version: 1.0.0`） |
 | `workspace/schema/example_timeline.json` | 指向自研舞台与工位素材的示例时间轴 |
-| `workspace/02_stage_zhao/tests/check_stage.py` | 离线自检主脚本（25 项检查，截图/报告输出到被忽略的 `build_out/check/`） |
+| `workspace/02_stage_zhao/tests/check_stage.py` | 离线自检主脚本（26 项检查，截图/报告输出到被忽略的 `build_out/check/`） |
 | `workspace/02_stage_zhao/tests/check_timeline_sync.py` | 校验 `default_timeline.js` 与 `example_timeline.json` 内容一致（Z-2） |
 | `workspace/02_stage_zhao/tests/README.md` | 自检运行方式、通过标准与回归顺序 |
 
@@ -85,6 +85,8 @@ python engine/validate_timeline.py ../workspace/schema/example_timeline.json
 | 400ms | `0`（规范隐藏） | true |
 | 1000ms | `0` | true |
 
+> 🐛 回归修复（2026-12-25）：前一个 Cue 为 `handoff_hd` 时后续 Cue 直接保持高清态，不再重复淡出；新增 `seg=1, t=2850`（第 2 个 Cue）回归检查，实测 `opacity=0` 且高清占位槽保持激活。
+
 ---
 
 ## ✅ 4. 课堂播放器离线检查（`file://`）
@@ -111,9 +113,19 @@ python engine/validate_timeline.py ../workspace/schema/example_timeline.json
 
 ---
 
+## 🐛 7. 回归修复与通用字段（2026-12-25）
+
+- ✅ 修复 `stage_runtime.js` 高潮段第 2 个 Cue 卡通人「半路闪回」：`activeIdx > 0 && prevAv.action === 'handoff_hd'` 时保持 `handoffDone = true`；`tests/check_stage.py` 新增 `seg=1, t=2850` 回归检查（26/26 通过）
+- ✅ `workspace/schema/script_timeline.schema.json` 的 `cue.stage` 新增可选通用字段 `scene_type`（string）与 `params`（object），供非电池专题复用
+- ✅ `docs/cue-schema.md` 修正 `fg` 导出范围表述并补充 `scene_type` / `params` 说明
+- ✅ `classroom_player.html` 的 `<video>` 恢复 `controls` 属性，便于授课时拖动回看与调音量
+- ✅ `week1_env_check.md` 个人路径脱敏为 `%USERPROFILE%\...`
+
+---
+
 ## ⏳ 待办 / 未完成项
 
 - [x] `docs/cue-schema.md`、`CHANGELOG.md`、`workspace/schema/README.md` 已同步（C-1~C-7 仍待与 CHEN / LIAO 三方确认）
 - [ ] `seg_02_hd_climax` 高清数字人素材 `assets/hd_avatar/climax_green.mp4` 待 LIAO 提供
 - [ ] 本机未安装 `jsonschema` 库，未做 JSON Schema 引擎级校验（仅通过项目自带校验器）
-- [ ] 未提交 Git（等待确认）
+- [x] 已提交 Git 至 `dev-zhaojiayi`：`2499d96 zjy`、`84e6c15 舞台骨架`；本次修复提交：`fix(stage): 修复高潮段 Cue 切换卡通人闪回并扩展契约通用字段`（后续提交均按功能内容书写说明）

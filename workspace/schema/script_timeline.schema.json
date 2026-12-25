@@ -340,6 +340,14 @@
             "desc": {
               "type": "string"
             },
+            "scene_type": {
+              "type": "string",
+              "description": "可选：专题场景类型标识（跨专题通用扩展，如 li_ion_interface / cvd_diamond 等）"
+            },
+            "params": {
+              "type": "object",
+              "description": "可选：专题场景自定义参数对象（由对应材料化学可视化组件消费）"
+            },
             "camera": {
               "type": "object",
               "properties": {

@@ -19,6 +19,8 @@
 
 ### 🔧 调整优化（Changed）
 - **🧊 契约冻结提案 C-1~C-7（待 CHEN / LIAO 三方确认）**：保持 `schema_version: "1.0.0"`；新增可选 `avatar.fade_ms`；补充 `prop_id` / `drag_to` / `mood` / 视频底图 / `cue_times` 语义说明；对 `stage / avatar / cue / segment / backdrop / hd_avatar / camera / spotlight / rect / profileConfig / timingProfile` 启用 `additionalProperties: false`；同步更新 [docs/cue-schema.md](docs/cue-schema.md) 与 [workspace/schema/README.md](workspace/schema/README.md)。
+- **🐛 修复高潮段 Cue 切换卡通人闪回**：`stage_runtime.js` 在前一个 Cue 为 `handoff_hd` 时保持高清态，不再重复淡出；`tests/check_stage.py` 新增 `seg=1&t=2850` 回归检查；`classroom_player.html` 的 `<video>` 恢复 `controls` 属性。
+- **🧩 契约通用扩展字段**：`cue.stage` 新增可选 `scene_type`（string）与 `params`（object），供非电池专题场景复用；同步更新 [docs/cue-schema.md](docs/cue-schema.md)。
 
 ---
 

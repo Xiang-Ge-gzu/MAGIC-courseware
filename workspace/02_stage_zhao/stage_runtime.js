@@ -348,8 +348,10 @@
     const action = currAv.action || 'idle';
     const fadeMs = currAv.fade_ms != null ? Math.max(0, Number(currAv.fade_ms)) : 400;
     const isHandoff = action === 'handoff_hd';
-    const handoffDone = !isHandoff || elapsedInCue >= fadeMs;
-    const isHd = seg.avatar_mode === 'hd_climax' || isHandoff;
+    // 前一个 Cue 已执行 handoff_hd 时，后续 Cue 直接保持高清态，禁止卡通人重复淡出/闪回
+    const prevWasHandoff = activeIdx > 0 && prevAv.action === 'handoff_hd';
+    const handoffDone = prevWasHandoff || !isHandoff || elapsedInCue >= fadeMs;
+    const isHd = seg.avatar_mode === 'hd_climax' || isHandoff || prevWasHandoff;
 
     if (isHd && handoffDone) {
       avatarRig.render({ visible: false }, t);

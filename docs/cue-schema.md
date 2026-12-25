@@ -41,6 +41,7 @@
 | `cues` | array | 舞台与数字人交互事件列表（见下表） |
 
 > 📌 `timings.<profile>.cue_times` 必须覆盖本段全部 `cue_id`；缺失时运行时仅以 `idx * 2000` 作为 `draft` 预览回退，正式对齐由校验器强制拦截。
+> 📌 `cue.stage` 预留可选通用扩展字段 `scene_type`（string）与 `params`（object），用于非电池专题的材料化学场景扩展；具体字段由对应可视化组件约定。
 
 ## 4. 🧑‍🏫 内置 2D 卡通数字人动作指令（`avatar.action`）
 
@@ -60,7 +61,7 @@
 - **📥 `loadTimeline(timelineJson, profileName)`**：装载时间轴与倍速配置。
 - **🎞️ `setProfile('classroom' | 'social_fast')`**：切换倍速配置（两套 `duration_ms` 与 `cue_times`）。
 - **🎞️ `setSegment(segmentIndex)`**：切换当前渲染分段。
-- **🥪 `setLayerMode('composite' | 'bg' | 'fg')`**：切换合层预览、仅底图、或透明前景导出（供高潮段三明治合成）。其中 `bg` 仅导出 L0 底图与基础舞台；`fg` 透明前景包含 `#foreground-layer`（聚光标注 / 激光线 / 非高清段卡通人）+ `#hud-layer` + `#subtitle-bar`，隐藏底图、`scene-base-group`、卡通人层与高清占位框。
+- **🥪 `setLayerMode('composite' | 'bg' | 'fg')`**：切换合层预览、仅底图、或透明前景导出（供高潮段三明治合成）。其中 `bg` 仅导出 L0 底图与基础舞台；`fg` 透明前景包含 `#foreground-layer`（聚光标注 / 激光线）+ `#hud-layer` + `#subtitle-bar`，隐藏底图、`scene-base-group`、卡通人层与高清占位框。
 - **🧪 `setExportMode(bool)`**：导出模式，隐藏预览工具栏、拾坐标器与高清占位框。
 - **🎯 `renderAt(timeMs)`**：纯确定性渲染 `timeMs` 毫秒处的精确画面（无副作用、可任意倒退/跳帧复现；隐藏元素几何与文本同步复位）。
 - **📋 `getSegmentMeta()`**：返回当前分段的 `segment_id / title / avatar_mode / duration_ms / fps / pause_after_in_classroom / classroom_prompt`。

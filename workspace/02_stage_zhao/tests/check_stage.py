@@ -214,6 +214,24 @@ def main() -> int:
         )
         check("handoff_hd：fade_ms=400 确定性淡出并交接高清占位槽", fade_ok, json.dumps(fade, ensure_ascii=False))
 
+        # ---- regression: 高潮段第 2 个 Cue 不得让已淡出的卡通人半路闪回 ----
+        render(1, 2850)
+        late_cue = page.evaluate(
+            """() => {
+                const layer = document.getElementById('cartoon-avatar-layer');
+                return {
+                    opacity: layer ? layer.getAttribute('opacity') : null,
+                    guide: document.getElementById('hd-avatar-guide').classList.contains('is-active')
+                };
+            }"""
+        )
+        report["stage"]["handoff_second_cue_t2850"] = late_cue
+        check(
+            "回归：seg=1 t=2850（第 2 个 Cue）卡通人不闪回且高清占位槽保持激活",
+            late_cue["opacity"] == "0" and late_cue["guide"],
+            json.dumps(late_cue, ensure_ascii=False),
+        )
+
         # ---- layer modes ----
         render(0, 5000)
         layers = {}

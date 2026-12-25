@@ -8,11 +8,11 @@
 
 | 工具 | 状态 | 版本 / 路径 |
 | :--- | :--- | :--- |
-| 🐍 Python | ✅ 可用 | 3.13.14（`C:\Users\13432\.workbuddy-ai\binaries\python\versions\3.13.12\python.exe`） |
+| 🐍 Python | ✅ 可用 | 3.13.14（`%USERPROFILE%\.workbuddy-ai\binaries\python\versions\3.13.12\python.exe`） |
 | 📦 pip | ✅ 可用 | 26.1.2 |
 | 🎞️ FFmpeg | ✅ 已安装 | 9.0.2-essentials_build（winget `Gyan.FFmpeg.Essentials`，`ffmpeg` / `ffprobe` 已入 PATH，新开终端生效） |
 | 🎭 Playwright | ✅ 已安装 | 1.66.1（Python 包，装入当前 Python 3.13 环境） |
-| 🌐 Chromium | ✅ 已下载 | `chromium-1260`、`chromium_headless_shell-1260`（`C:\Users\13432\AppData\Local\ms-playwright`） |
+| 🌐 Chromium | ✅ 已下载 | `chromium-1260`、`chromium_headless_shell-1260`（`%USERPROFILE%\AppData\Local\ms-playwright`） |
 | 🟢 Node.js | ✅ 可用 | v22.23.4（备用，不参与当前引擎主链路） |
 
 ### 📥 装机命令记录
