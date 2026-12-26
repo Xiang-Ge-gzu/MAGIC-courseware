@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAGIC 演播舞台母版（ZHAO 自研确定性舞台）</title>
+  <link rel="stylesheet" href="./theme.css" />
+</head>
+<body class="layer-mode-composite">
+
+<div id="stage-container">
+  <!-- 预览与调试工具栏（按 H 隐藏，导出模式自动移除） -->
+  <div id="preview-toolbar">
+    <button id="btn-play" type="button">▶ 预览播放</button>
+    <input id="timeline-scrubber" type="range" min="0" max="9500" step="33" value="0" />
+    <span id="time-readout">0.00s / 9.50s</span>
+    <select id="segment-select" title="切换分段"></select>
+    <select id="profile-select" title="切换倍速配置">
+      <option value="classroom">课堂常速</option>
+      <option value="social_fast">抖音高速</option>
+    </select>
+    <select id="layer-select" title="检查三明治图层">
+      <option value="composite">合层预览</option>
+      <option value="bg">仅底图层 (L0)</option>
+      <option value="fg">仅透明前景 (L2)</option>
+    </select>
+    <label class="file-btn" title="加载本地 script_timeline.json">
+      导入 JSON
+      <input id="timeline-file-input" type="file" accept=".json" hidden />
+    </label>
+    <button id="btn-debug-coord" type="button">[D] 拾坐标</button>
+    <button id="btn-hide-ui" type="button">[H] 隐藏栏</button>
+  </div>
+
+  <!-- 修复镜头缩放偏移后的 SVG 精准世界坐标拾取器 -->
+  <div id="coord-inspector">
+    点击舞台任意位置获取 1920×1080 真实 SVG 世界坐标（缩放下亦准确）：<br />
+    <span id="coord-output">SVG 世界坐标 x: -- , y: --</span>
+  </div>
+
+  <!-- Layer 0：可推拉运镜底图 + 基础物理舞台 -->
+  <div id="camera-rig">
+    <div id="backdrop-layer">
+      <img id="backdrop-img" alt="Diffusion Backdrop" />
+      <video id="backdrop-video" muted playsinline preload="auto"></video>
+    </div>
+
+    <svg id="vector-overlay" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+      <defs>
+        <linearGradient id="anodeGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#1e3a8a" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.45" />
+        </linearGradient>
+        <linearGradient id="cathodeGrad" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#b45309" stop-opacity="0.88" />
+          <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.45" />
+        </linearGradient>
+      </defs>
+
+      <g id="scene-base-group">
+        <!-- 左侧负极 -->
+        <rect x="107" y="280" width="220" height="440" rx="18" fill="url(#anodeGrad)" stroke="#38bdf8" stroke-width="2.5" />
+        <text x="217" y="255" fill="#7dd3fc" font-size="24" text-anchor="middle" font-weight="bold">负极石墨层 (Anode)</text>
+
+        <!-- 中央隔膜 -->
+        <line x1="953" y1="240" x2="953" y2="760" stroke="rgba(255,255,255,0.38)" stroke-width="4" stroke-dasharray="12 10" />
+        <text x="953" y="220" fill="#94a3b8" font-size="20" text-anchor="middle">多孔隔膜 (Separator)</text>
+
+        <!-- 右侧正极 -->
+        <rect x="1578" y="280" width="220" height="440" rx="18" fill="url(#cathodeGrad)" stroke="#fbbf24" stroke-width="2.5" />
+        <text x="1688" y="255" fill="#fcd34d" font-size="24" text-anchor="middle" font-weight="bold">正极过渡金属氧化物</text>
+
+        <!-- 动态离子迁移路径（由 renderAt 确定性驱动 stroke-dashoffset） -->
+        <path id="ion-path-1" d="M 1568 400 Q 953 330 337 400" fill="none" stroke="#00f0ff" stroke-width="5" stroke-dasharray="18 14" opacity="0.3" />
+        <path id="ion-path-2" d="M 1568 520 Q 953 520 337 520" fill="none" stroke="#00f0ff" stroke-width="5" stroke-dasharray="18 14" opacity="0.3" />
+        <path id="ion-path-3" d="M 1568 640 Q 953 690 337 640" fill="none" stroke="#00f0ff" stroke-width="5" stroke-dasharray="18 14" opacity="0.3" />
+
+        <!-- 可程序化驱动位置的锂离子粒子 -->
+        <g id="ion-1" transform="translate(1650, 400)" color="#fbbf24">
+          <circle r="22" fill="currentColor" />
+          <text y="6" fill="#090d16" font-size="16" font-weight="bold" text-anchor="middle">Li⁺</text>
+        </g>
+        <g id="ion-2" transform="translate(1688, 520)" color="#fbbf24">
+          <circle r="22" fill="currentColor" />
+          <text y="6" fill="#090d16" font-size="16" font-weight="bold" text-anchor="middle">Li⁺</text>
+        </g>
+        <g id="ion-3" transform="translate(1650, 640)" color="#fbbf24">
+          <circle r="22" fill="currentColor" />
+          <text y="6" fill="#090d16" font-size="16" font-weight="bold" text-anchor="middle">Li⁺</text>
+        </g>
+
+        <!-- 界面双电层高亮圈 -->
+        <g id="edl-highlight" opacity="0">
+          <ellipse cx="332" cy="520" rx="65" ry="180" fill="rgba(0,240,255,0.14)" stroke="#00f0ff" stroke-width="3" stroke-dasharray="8 6" />
+          <text x="425" y="340" fill="#00f0ff" font-size="22" font-weight="bold">← 固液界面双电层 (EDL) 重构区</text>
+        </g>
+      </g>
+    </svg>
+  </div>
+
+  <!-- Layer 1：高潮段高清数字人中层占位提示（仅预览可见，导出透明前景时自动隐藏） -->
+  <div id="hd-avatar-guide">
+    <strong>🎬 Layer 1 · 高清写实数字人合成槽位</strong>
+    <span>当前为 <code>hd_climax</code> 高潮段：2D 卡通人已自动退场。<br />FFmpeg 压片机将在此槽位夹入绿幕/Alpha 高清数字人，并叠加透明前景交互层。</span>
+  </div>
+
+  <!-- Layer 2：透明前景交互层（卡通数字人 + 聚光圈 + 跨层激光指引线） -->
+  <svg id="foreground-layer" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+    <line id="fg-hd-callout-line" x1="1340" y1="540" x2="332" y2="520" stroke="#00f0ff" stroke-width="4" stroke-dasharray="14 8" opacity="0" />
+    <g id="fg-spotlight-group" opacity="0">
+      <circle id="fg-spotlight-circle" cx="332" cy="520" r="120" fill="rgba(0,240,255,0.10)" stroke="#00f0ff" stroke-width="3.5" stroke-dasharray="10 6" />
+      <rect id="fg-spotlight-label-bg" x="470" y="496" width="320" height="44" rx="10" fill="rgba(7,11,20,0.88)" stroke="#00f0ff" stroke-width="2" />
+      <text id="fg-spotlight-label-text" x="486" y="524" fill="#00f0ff" font-size="22" font-weight="bold"></text>
+    </g>
+  </svg>
+
+  <!-- Layer 2 顶层 HUD 与字幕 -->
+  <div id="hud-layer">
+    <div class="hud-header">
+      <h1 id="hud-title">电化学界面演化：锂离子脱嵌与双电层重构</h1>
+      <p id="hud-subtitle">MAGIC 确定性演播舞台</p>
+    </div>
+
+    <div class="hud-card">
+      <span class="step-badge" id="step-tag">STAGE 01</span>
+      <h2 id="step-title">加载中...</h2>
+      <p id="step-desc"></p>
+    </div>
+  </div>
+
+  <div id="subtitle-bar">准备就绪 · 点击右上角「▶ 预览播放」或拖动进度条体验确定性时间轴</div>
+
+  <!-- 加载失败/空时间轴提示（由运行时控制） -->
+  <div id="stage-status" role="alert"></div>
+</div>
+
+<!-- 默认时间轴单一来源：由 workspace/schema/example_timeline.json 生成的 JS 副本（避免 file:// 下 fetch 受限） -->
+<script src="./default_timeline.js"></script>
+<script src="./avatar_rig.js"></script>
+<script src="./stage_runtime.js"></script>
+</body>
+</html>

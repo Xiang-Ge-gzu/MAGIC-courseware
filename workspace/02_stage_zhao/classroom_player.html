@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MAGIC 课堂断点演播器（零依赖离线版）</title>
+  <style>
+    :root {
+      --bg: #050811;
+      --panel: #0f172a;
+      --border: #25334a;
+      --cyan: #00f0ff;
+      --amber: #f59e0b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    header {
+      height: 52px;
+      padding: 0 20px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    header h1 { font-size: 16px; font-weight: 600; display: flex; align-items: center; gap: 10px; min-width: 0; }
+    header h1 span.title-text { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .pill {
+      font-size: 11px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: rgba(0, 240, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(0, 240, 255, 0.35);
+      white-space: nowrap;
+    }
+    .header-actions { display: flex; gap: 8px; align-items: center; flex-shrink: 0; }
+    button {
+      background: #162238;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 12px;
+      border-radius: 7px;
+      cursor: pointer;
+      font-size: 13px;
+      font-family: inherit;
+    }
+    button:hover { border-color: var(--cyan); color: var(--cyan); }
+    button.primary { background: var(--cyan); color: #05101d; border-color: var(--cyan); font-weight: 700; }
+    main {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      min-height: 0;
+    }
+    .viewport {
+      position: relative;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    video {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000;
+    }
+    /* 未渲染成片时的离线占位演示卡 */
+    .demo-placeholder {
+      position: absolute;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      padding: 36px;
+      text-align: center;
+      background: radial-gradient(circle at center, #111c33 0%, #050811 75%);
+    }
+    .demo-placeholder.is-visible { display: flex; }
+    .demo-placeholder h2 { font-size: 24px; color: var(--cyan); }
+    .demo-placeholder p { max-width: 660px; color: var(--muted); line-height: 1.7; font-size: 15px; }
+    /* 课堂末帧自动停顿横幅 */
+    .pause-banner {
+      position: absolute;
+      left: 50%;
+      bottom: 28px;
+      transform: translateX(-50%);
+      width: min(860px, 90%);
+      background: rgba(11, 18, 34, 0.92);
+      border: 2px solid var(--amber);
+      border-radius: 14px;
+      padding: 18px 24px;
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 18px;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(10px);
+    }
+    .pause-banner.is-visible { display: flex; }
+    .pause-tag {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber);
+      margin-bottom: 6px;
+    }
+    .pause-prompt { font-size: 15px; line-height: 1.6; color: #fde68a; }
+    aside {
+      background: var(--panel);
+      border-left: 1px solid var(--border);
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .aside-title { font-size: 12px; color: var(--muted); letter-spacing: 0.5px; }
+    .seg-item {
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      background: #0b1425;
+    }
+    .seg-item:hover { border-color: rgba(0, 240, 255, 0.55); }
+    .seg-item.is-active { border-color: var(--cyan); background: rgba(0, 240, 255, 0.08); }
+    .seg-item strong { display: block; font-size: 13px; line-height: 1.5; }
+    .seg-meta { margin-top: 6px; display: flex; justify-content: space-between; font-size: 11px; color: var(--muted); }
+    .shortcuts { margin-top: auto; padding-top: 12px; border-top: 1px solid var(--border); color: var(--muted); font-size: 12px; line-height: 1.9; }
+    kbd {
+      background: #162238;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-family: Consolas, "Cascadia Mono", monospace;
+      font-size: 11px;
+      color: #e2e8f0;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>
+    <span class="title-text" id="courseTitle">MAGIC 课堂断点演播器</span>
+    <span class="pill">离线播放 · 末帧自动停顿</span>
+  </h1>
+  <div class="header-actions">
+    <button id="btnPrev" type="button">← 上一段</button>
+    <button id="btnReplay" type="button">↺ 重播本段</button>
+    <button id="btnNext" type="button">下一段 →</button>
+    <button id="btnFull" type="button">全屏 (F)</button>
+  </div>
+</header>
+
+<main>
+  <section class="viewport">
+    <video id="player" playsinline preload="metadata" controls></video>
+
+    <!-- 未找到分段 MP4 时的离线占位演示卡 -->
+    <div class="demo-placeholder" id="placeholder">
+      <h2 id="phTitle">当前分节视频尚未生成</h2>
+      <p id="phDesc">
+        运行 <code>python engine/render_video.py schema/example_timeline.json --profile classroom</code> 后，
+        引擎会自动生成本目录分段 MP4 与 <code>manifest.json</code>。现在您可以点击下方按钮模拟“播完自动停顿等老师讲解”的课堂体验。
+      </p>
+      <button id="btnSimEnd" class="primary" type="button">模拟本段播放完毕（触发课堂自动停顿）</button>
+    </div>
+
+    <div class="pause-banner" id="pauseBanner">
+      <div>
+        <span class="pause-tag">⏸ 已停在末帧 · 等待老师讲解</span>
+        <div class="pause-prompt" id="pausePrompt"></div>
+      </div>
+      <button id="btnContinue" class="primary" type="button">继续下一段 (Space / 翻页笔)</button>
+    </div>
+  </section>
+
+  <aside>
+    <div class="aside-title">知识点分段列表（点击可随时跳转）</div>
+    <div id="segmentList"></div>
+    <div class="shortcuts">
+      <div><kbd>Space</kbd> / <kbd>→</kbd> / <kbd>PgDn</kbd> 播放或进入下一段</div>
+      <div><kbd>←</kbd> / <kbd>PgUp</kbd> 返回上一段</div>
+      <div><kbd>R</kbd> 重播当前段 · <kbd>F</kbd> 切换全屏</div>
+    </div>
+  </aside>
+</main>
+
+<!-- 压片机导出课堂包时会自动注入内联 window.MAGIC_CLASSROOM_MANIFEST（兼容 file:// 零 CORS） -->
+<script>
+  const FALLBACK_MANIFEST = {
+    project_id: 'magic_v1_vertical_slice',
+    title: '电化学界面演化：锂离子脱嵌与双电层重构（课堂断点演示）',
+    ab_variant: 'baseline_engine',
+    segments: [
+      {
+        segment_id: 'seg_01_cartoon_interact',
+        title: '第 1 节：开路平衡态与卡通数字人手推锂离子充电演示',
+        src: './segments/seg_01_cartoon_interact.mp4',
+        avatar_mode: 'cartoon',
+        pause_after_in_classroom: true,
+        classroom_prompt: '【课堂停顿】请同学们思考：为什么外加充电偏压时，Li⁺ 必须先脱除溶剂化鞘才能嵌入石墨层间？'
+      },
+      {
+        segment_id: 'seg_02_hd_climax',
+        title: '第 2 节（电影级高潮）：双电层重构特写与高清数字人合成',
+        src: './segments/seg_02_hd_climax.mp4',
+        avatar_mode: 'hd_climax',
+        pause_after_in_classroom: true,
+        classroom_prompt: '【课堂停顿】结合屏幕前景标注，讨论界面过电位升高如何诱发负极析锂风险。'
+      },
+      {
+        segment_id: 'seg_03_discharge_summary',
+        title: '第 3 节：放电回嵌与教鞭指向总结',
+        src: './segments/seg_03_discharge_summary.mp4',
+        avatar_mode: 'cartoon',
+        pause_after_in_classroom: false,
+        classroom_prompt: ''
+      }
+    ]
+  };
+
+  const manifest = window.MAGIC_CLASSROOM_MANIFEST || FALLBACK_MANIFEST;
+  const segments = Array.isArray(manifest.segments) ? manifest.segments : [];
+  const video = document.getElementById('player');
+  const placeholder = document.getElementById('placeholder');
+  const phTitle = document.getElementById('phTitle');
+  const pauseBanner = document.getElementById('pauseBanner');
+  const pausePrompt = document.getElementById('pausePrompt');
+  const segmentList = document.getElementById('segmentList');
+  const btnContinue = document.getElementById('btnContinue');
+  document.getElementById('courseTitle').textContent = manifest.title || 'MAGIC 课堂断点演播器';
+
+  let idx = 0;
+  let waitingTeacher = false;
+
+  function renderSidebar() {
+    segmentList.innerHTML = '';
+    segments.forEach((seg, i) => {
+      const div = document.createElement('div');
+      div.className = 'seg-item' + (i === idx ? ' is-active' : '');
+
+      const strong = document.createElement('strong');
+      strong.textContent = `${i + 1}. ${seg.title || seg.segment_id || '未命名分段'}`;
+
+      const meta = document.createElement('div');
+      meta.className = 'seg-meta';
+      const modeSpan = document.createElement('span');
+      modeSpan.textContent = seg.avatar_mode === 'hd_climax' ? '🎬 高清高潮' : '🧑‍🏫 卡通互动';
+      const pauseSpan = document.createElement('span');
+      pauseSpan.textContent = seg.pause_after_in_classroom ? '⏸ 末帧停顿' : '▶ 自动连播';
+      meta.appendChild(modeSpan);
+      meta.appendChild(pauseSpan);
+
+      div.appendChild(strong);
+      div.appendChild(meta);
+      div.addEventListener('click', () => loadSegment(i, true));
+      segmentList.appendChild(div);
+    });
+  }
+
+  function showTeacherPause(seg) {
+    waitingTeacher = true;
+    pausePrompt.textContent = seg.classroom_prompt || '本知识点讲解完毕，请老师展开课堂互动，完成后按空格或翻页笔继续。';
+    pauseBanner.classList.add('is-visible');
+    btnContinue.textContent = idx < segments.length - 1 ? '继续下一段 (Space / 翻页笔)' : '已至末节（重新从头播放）';
+  }
+
+  function loadSegment(newIdx, autoPlay) {
+    if (!segments.length) return;
+    idx = Math.max(0, Math.min(segments.length - 1, newIdx));
+    waitingTeacher = false;
+    pauseBanner.classList.remove('is-visible');
+    placeholder.classList.remove('is-visible');
+    renderSidebar();
+
+    const seg = segments[idx];
+    video.src = seg.src;
+    video.load();
+    if (autoPlay) {
+      const p = video.play();
+      if (p && typeof p.catch === 'function') p.catch(() => {});
+    }
+  }
+
+  function goNext() {
+    if (idx < segments.length - 1) {
+      loadSegment(idx + 1, true);
+    } else {
+      loadSegment(0, false);
+    }
+  }
+
+  video.addEventListener('ended', () => {
+    const seg = segments[idx];
+    if (!seg) return;
+    if (seg.pause_after_in_classroom) {
+      showTeacherPause(seg);
+    } else if (idx < segments.length - 1) {
+      loadSegment(idx + 1, true);
+    }
+  });
+
+  video.addEventListener('error', () => {
+    const seg = segments[idx];
+    if (!seg) return;
+    phTitle.textContent = `当前分节：${seg.title || seg.segment_id}`;
+    placeholder.classList.add('is-visible');
+  });
+
+  document.getElementById('btnSimEnd').addEventListener('click', () => {
+    const seg = segments[idx];
+    if (seg) showTeacherPause(seg);
+  });
+  btnContinue.addEventListener('click', goNext);
+  document.getElementById('btnNext').addEventListener('click', goNext);
+  document.getElementById('btnPrev').addEventListener('click', () => loadSegment(idx - 1, true));
+  document.getElementById('btnReplay').addEventListener('click', () => loadSegment(idx, true));
+  document.getElementById('btnFull').addEventListener('click', () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen().catch(() => {});
+    } else {
+      document.exitFullscreen().catch(() => {});
+    }
+  });
+
+  window.addEventListener('keydown', (e) => {
+    if (e.code === 'Space' || e.key === 'ArrowRight' || e.key === 'PageDown') {
+      e.preventDefault();
+      if (waitingTeacher) goNext();
+      else if (video.paused && !placeholder.classList.contains('is-visible')) video.play().catch(() => {});
+      else if (e.key === 'ArrowRight' || e.key === 'PageDown') goNext();
+      else video.pause();
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault();
+      loadSegment(idx - 1, true);
+    } else if (e.key.toLowerCase() === 'r') {
+      loadSegment(idx, true);
+    } else if (e.key.toLowerCase() === 'f') {
+      document.getElementById('btnFull').click();
+    }
+  });
+
+  loadSegment(0, false);
+</script>
+</body>
+</html>
